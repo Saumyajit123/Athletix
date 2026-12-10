@@ -1,0 +1,162 @@
+
+<%- include("../partials/head", { title, page }) %>
+<%- include("../partials/dashboard-sidebar", { user, activePage, csrfToken }) %>
+
+<div class="dashboard-layout">
+    <main class="dashboard-main">
+        <%- include("../partials/dashboard-topbar", { user, title }) %>
+
+        <div class="dashboard-content">
+            <div class="container-fluid py-4">
+
+                <% if (success && success.length) { %>
+                    <div class="alert alert-success alert-dismissible fade show">
+                        <%= success[0] %>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                <% } %>
+
+                <% if (error && error.length) { %>
+                    <div class="alert alert-danger alert-dismissible fade show">
+                        <%= error[0] %>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                <% } %>
+
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+                    <div>
+                        <a href="/match-squads" class="text-decoration-none">
+                            <i class="bi bi-arrow-left me-1"></i> Back to Squads
+                        </a>
+                        <h2 class="fw-bold mt-2 mb-1"><%= squad.match?.name || "Match Squad" %></h2>
+                        <p class="text-muted mb-0"><%= squad.team?.name || "Team" %> · <%= squad.sport %></p>
+                    </div>
+
+                    <span class="badge fs-6 <%= squad.squadStatus === 'LOCKED' ? 'bg-success' : squad.squadStatus === 'SUBMITTED' ? 'bg-info' : 'bg-warning text-dark' %>">
+                        <%= squad.squadStatus %>
+                    </span>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-body">
+                                <small class="text-muted">Match Date</small>
+                                <h5 class="fw-bold mt-2 mb-0">
+                                    <%= squad.match?.scheduledAt ? new Date(squad.match.scheduledAt).toLocaleString("en-IN") : "—" %>
+                                </h5>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-body">
+                                <small class="text-muted">Selected Players</small>
+                                <h5 class="fw-bold mt-2 mb-0"><%= squad.players.length %></h5>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-body">
+                                <small class="text-muted">Coach</small>
+                                <h5 class="fw-bold mt-2 mb-0"><%= squad.coach?.name || "—" %></h5>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-transparent py-3">
+                        <h5 class="fw-bold mb-0">Selected Players</h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table dashboard-table align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Player</th>
+                                        <th>Position</th>
+                                        <th>Jersey</th>
+                                        <th>Starting</th>
+                                        <th>Captain</th>
+                                        <th>Selection Notes</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <% squad.players.forEach(entry => { %>
+                                        <tr>
+                                            <td>
+                                                <strong><%= entry.player?.name || "Player" %></strong>
+                                                <br>
+                                                <small class="text-muted"><%= entry.player?.email || "" %></small>
+                                            </td>
+                                            <td><%= entry.position || "—" %></td>
+                                            <td><%= entry.jerseyNumber || "—" %></td>
+                                            <td>
+                                                <% if (entry.isStarting) { %>
+                                                    <span class="badge bg-success">Starting</span>
+                                                <% } else { %>
+                                                    <span class="text-muted">Reserve</span>
+                                                <% } %>
+                                            </td>
+                                            <td>
+                                                <%= entry.isCaptain ? "Yes" : "—" %>
+                                            </td>
+                                            <td><%= entry.selectionNotes || "—" %></td>
+                                        </tr>
+                                    <% }) %>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <% if (squad.squadNotes) { %>
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-body">
+                            <h6 class="fw-bold">Squad Notes</h6>
+                            <p class="mb-0"><%= squad.squadNotes %></p>
+                        </div>
+                    </div>
+                <% } %>
+
+                <div class="d-flex flex-wrap gap-2">
+                    <% if (squad.squadStatus === "DRAFT") { %>
+                        <a href="/match-squads/<%= squad._id %>/edit" class="btn btn-outline-primary">
+                            <i class="bi bi-pencil me-1"></i> Edit Draft
+                        </a>
+
+                        <form action="/match-squads/<%= squad._id %>/submit" method="POST">
+                            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                            <button type="submit" class="btn btn-primary"
+                                onclick="return confirm('Submit this squad? You will no longer be able to edit it.')">
+                                <i class="bi bi-send me-1"></i> Submit Squad
+                            </button>
+                        </form>
+
+                        <form action="/match-squads/<%= squad._id %>/delete" method="POST">
+                            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                            <button type="submit" class="btn btn-outline-danger"
+                                onclick="return confirm('Delete this draft squad?')">
+                                <i class="bi bi-trash me-1"></i> Delete Draft
+                            </button>
+                        </form>
+                    <% } %>
+
+                    <% if (squad.squadStatus === "SUBMITTED") { %>
+                        <form action="/match-squads/<%= squad._id %>/lock" method="POST">
+                            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                            <button type="submit" class="btn btn-success"
+                                onclick="return confirm('Lock this squad? It cannot be changed afterwards.')">
+                                <i class="bi bi-lock me-1"></i> Lock Squad
+                            </button>
+                        </form>
+                    <% } %>
+                </div>
+
+            </div>
+        </div>
+        <%- include("../partials/footer") %>
+    </main>
+</div>

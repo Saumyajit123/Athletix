@@ -1,0 +1,182 @@
+<%- include("../partials/head", { title, page }) %>
+<%- include("../partials/dashboard-sidebar", { user, activePage, csrfToken }) %>
+
+<div class="dashboard-layout">
+    <main class="dashboard-main">
+        <%- include("../partials/dashboard-topbar", { user, title }) %>
+
+        <div class="dashboard-content">
+            <div class="container-fluid py-4">
+
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+                    <div>
+                        <h2 class="fw-bold mb-1">Player Injuries</h2>
+                        <p class="text-muted mb-0">Manage and monitor player injury records.</p>
+                    </div>
+
+                    <% if (role !== "PLAYER") { %>
+                        <a href="/player-injuries/create" class="btn btn-primary">
+                            <i class="bi bi-plus-circle me-2"></i>Report Injury
+                        </a>
+                    <% } %>
+                </div>
+
+                <% if (success && success.length) { %>
+                    <div class="alert alert-success alert-dismissible fade show">
+                        <%= success[0] %>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                <% } %>
+
+                <% if (error && error.length) { %>
+                    <div class="alert alert-danger alert-dismissible fade show">
+                        <%= error[0] %>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                <% } %>
+
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-white">
+                        <h5 class="mb-0">Filter Injuries</h5>
+                    </div>
+                    <div class="card-body">
+                        <form method="GET" action="/player-injuries">
+                            <div class="row g-3">
+                                <div class="col-md-3">
+                                    <label class="form-label">Sport</label>
+                                    <input type="text" name="sport" class="form-control"
+                                        value="<%= filters.sport || '' %>" placeholder="Sport">
+                                </div>
+
+                                <div class="col-md-3">
+                                    <label class="form-label">Status</label>
+                                    <select name="status" class="form-select">
+                                        <option value="">All Statuses</option>
+                                        <% ["REPORTED","UNDER_TREATMENT","RECOVERING","RETURN_REVIEW","RECOVERED","CHRONIC","CANCELLED"].forEach(status => { %>
+                                            <option value="<%= status %>" <%= filters.status === status ? "selected" : "" %>>
+                                                <%= status.replace(/_/g, " ") %>
+                                            </option>
+                                        <% }) %>
+                                    </select>
+                                </div>
+
+                                <div class="col-md-3">
+                                    <label class="form-label">Severity</label>
+                                    <select name="severity" class="form-select">
+                                        <option value="">All Severities</option>
+                                        <% ["MILD","MODERATE","SEVERE","CRITICAL"].forEach(severity => { %>
+                                            <option value="<%= severity %>" <%= filters.severity === severity ? "selected" : "" %>>
+                                                <%= severity %>
+                                            </option>
+                                        <% }) %>
+                                    </select>
+                                </div>
+
+                                <div class="col-md-3">
+                                    <label class="form-label">Player ID</label>
+                                    <input type="text" name="playerId" class="form-control"
+                                        value="<%= filters.playerId || '' %>">
+                                </div>
+
+                                <div class="col-md-3">
+                                    <label class="form-label">From Date</label>
+                                    <input type="date" name="fromDate" class="form-control"
+                                        value="<%= filters.fromDate || '' %>">
+                                </div>
+
+                                <div class="col-md-3">
+                                    <label class="form-label">To Date</label>
+                                    <input type="date" name="toDate" class="form-control"
+                                        value="<%= filters.toDate || '' %>">
+                                </div>
+
+                                <div class="col-md-6 d-flex align-items-end gap-2">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="bi bi-search me-1"></i> Filter
+                                    </button>
+                                    <a href="/player-injuries" class="btn btn-outline-secondary">Reset</a>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-white">
+                        <h5 class="mb-0">Injury Records</h5>
+                    </div>
+
+                    <div class="card-body">
+                        <% if (!injuries || injuries.length === 0) { %>
+                            <div class="text-center py-5">
+                                <i class="bi bi-heart-pulse display-4 text-muted"></i>
+                                <h5 class="mt-3">No injury records found</h5>
+                                <p class="text-muted mb-0">Injury records will appear here.</p>
+                            </div>
+                        <% } else { %>
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle">
+                                    <thead>
+                                        <tr>
+                                            <th>Player</th>
+                                            <th>Injury</th>
+                                            <th>Severity</th>
+                                            <th>Injury Date</th>
+                                            <th>Status</th>
+                                            <th>Progress</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <% injuries.forEach(injury => { %>
+                                            <tr>
+                                                <td>
+                                                    <strong><%= injury.playerName || "Unknown Player" %></strong>
+                                                </td>
+                                                <td>
+                                                    <%= injury.injuryType %>
+                                                    <small class="d-block text-muted"><%= injury.bodyPart %></small>
+                                                </td>
+                                                <td><span class="badge bg-warning text-dark"><%= injury.severity %></span></td>
+                                                <td><%= injury.injuryDate ? new Date(injury.injuryDate).toLocaleDateString() : "-" %></td>
+                                                <td><span class="badge bg-info"><%= (injury.status || "").replace(/_/g, " ") %></span></td>
+                                                <td style="min-width:120px;">
+                                                    <div class="progress" style="height:8px;">
+                                                        <div class="progress-bar"
+                                                            role="progressbar"
+                                                            aria-valuenow="<%= injury.progressPercentage || 0 %>"
+                                                            aria-valuemin="0"
+                                                            aria-valuemax="100"
+                                                            data-progress="<%= injury.progressPercentage || 0 %>">
+                                                        </div>
+                                                    </div>
+                                                    <small class="text-muted"><%= injury.progressPercentage || 0 %>%</small>
+                                                </td>
+                                                <td>
+                                                    <a href="/player-injuries/<%= injury._id %>" class="btn btn-sm btn-outline-primary">
+                                                        View
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                        <% }) %>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <% } %>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+        <%- include("../partials/footer") %>
+    </main>
+
+</div>
+
+<script>
+    document.querySelectorAll(".progress-bar[data-progress]").forEach(bar => {
+        const progress = Math.min(100, Math.max(0, Number(bar.dataset.progress) || 0));
+        bar.style.width = `${progress}%`;
+    });
+</script>
+

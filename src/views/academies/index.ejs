@@ -1,0 +1,172 @@
+<%- include("../partials/head", { title, page }) %>
+
+    <div class="dashboard-layout">
+        <%- include("../partials/dashboard-sidebar", { user, activePage }) %>
+
+            <main class="dashboard-main">
+                <%- include("../partials/dashboard-topbar", { user, title: "Academy Management" }) %>
+
+                    <div class="container-fluid py-4">
+
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+                            <div>
+                                <h3 class="fw-bold mb-1">Academies</h3>
+                                <p class="text-muted mb-0">Manage sports academies and their approval status.</p>
+                            </div>
+
+                            <% if (["ADMIN", "MANAGER" ].includes(user.role)) { %>
+                                <a href="/academies/create" class="btn btn-primary">
+                                    <i class="bi bi-plus-lg me-1"></i> Create Academy
+                                </a>
+                                <% } %>
+                        </div>
+
+                        <% if (success) { %>
+                            <div class="alert alert-success alert-dismissible fade show">
+                                <%= success==="created" ? "Academy created successfully. It is awaiting approval." :
+                                    success==="updated" ? "Academy updated successfully." : success==="deleted"
+                                    ? "Academy deleted successfully." : "Academy review completed." %>
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                            <% } %>
+
+                                <div class="card border-0 shadow-sm mb-4">
+                                    <div class="card-body">
+                                        <form action="/academies" method="GET" class="row g-3">
+
+                                            <div class="col-lg-5">
+                                                <label class="form-label">Search academy</label>
+                                                <input type="text" name="search" class="form-control"
+                                                    placeholder="Academy name..." value="<%= filters.search || '' %>">
+                                            </div>
+
+                                            <div class="col-lg-3">
+                                                <label class="form-label">Sport</label>
+                                                <select name="sport" class="form-select">
+                                                    <option value="">All sports</option>
+                                                    <% ["FOOTBALL", "CRICKET" , "BASKETBALL" , "BADMINTON" , "TENNIS"
+                                                        , "SWIMMING" , "RELAY RACE" ].forEach(sport=> { %>
+                                                        <option value="<%= sport %>" <%=filters.sport===sport
+                                                            ? "selected" : "" %>>
+                                                            <%= sport %>
+                                                        </option>
+                                                        <% }) %>
+                                                </select>
+                                            </div>
+
+                                            <% if (["ADMIN", "MANAGER" ].includes(user.role)) { %>
+                                                <div class="col-lg-2">
+                                                    <label class="form-label">Status</label>
+                                                    <select name="status" class="form-select">
+                                                        <option value="">All statuses</option>
+                                                        <% ["PENDING", "ACTIVE" , "REJECTED" , "SUSPENDED"
+                                                            ].forEach(status=> { %>
+                                                            <option value="<%= status %>" <%=filters.status===status
+                                                                ? "selected" : "" %>>
+                                                                <%= status %>
+                                                            </option>
+                                                            <% }) %>
+                                                    </select>
+                                                </div>
+                                                <% } %>
+
+                                                    <div class="col-lg-2 d-flex align-items-end gap-2">
+                                                        <button class="btn btn-dark w-100" type="submit">Filter</button>
+                                                        <a href="/academies" class="btn btn-outline-secondary">Reset</a>
+                                                    </div>
+
+                                        </form>
+                                    </div>
+                                </div>
+
+                                <div class="card border-0 shadow-sm">
+                                    <div class="card-body p-0">
+                                        <div class="table-responsive">
+                                            <table class="table align-middle mb-0">
+                                                <thead>
+                                                    <tr>
+                                                        <th class="ps-4">Academy</th>
+                                                        <th>Sports</th>
+                                                        <th>Manager</th>
+                                                        <th>Status</th>
+                                                        <th>Approval</th>
+                                                        <th class="text-end pe-4">Action</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <% if (academies.length) { %>
+                                                        <% academies.forEach(academy=> { %>
+                                                            <tr>
+                                                                <td class="ps-4">
+                                                                    <strong>
+                                                                        <%= academy.name %>
+                                                                    </strong>
+                                                                    <div class="small text-muted">
+                                                                        <%= academy.address?.city
+                                                                            || "Location not provided" %>
+                                                                    </div>
+                                                                </td>
+                                                                <td>
+                                                                    <% (academy.sports || []).forEach(sport=> { %>
+                                                                        <span
+                                                                            class="badge academy-sport-badge me-1 mb-1">
+                                                                            <%= sport %>
+                                                                        </span>
+                                                                        <% }) %>
+                                                                </td>
+                                                                <td>
+                                                                    <%= academy.manager?.name || "Not assigned" %>
+                                                                </td>
+                                                                <td>
+                                                                    <span class="badge bg-secondary">
+                                                                        <%= academy.status %>
+                                                                    </span>
+                                                                </td>
+                                                                <td>
+                                                                    <span
+                                                                        class="badge <%= academy.approvalStatus === 'APPROVED' ? 'bg-success' : academy.approvalStatus === 'REJECTED' ? 'bg-danger' : 'bg-warning text-dark' %>">
+                                                                        <%= academy.approvalStatus %>
+                                                                    </span>
+                                                                </td>
+                                                                <td class="text-end pe-4">
+                                                                    <a href="/academies/<%= academy._id %>"
+                                                                        class="btn btn-sm btn-outline-primary">
+                                                                        View
+                                                                    </a>
+                                                                </td>
+                                                            </tr>
+                                                            <% }) %>
+                                                                <% } else { %>
+                                                                    <tr>
+                                                                        <td colspan="6"
+                                                                            class="text-center py-5 text-muted">
+                                                                            No academies found.
+                                                                        </td>
+                                                                    </tr>
+                                                                    <% } %>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <% if (pagination.totalPages> 1) { %>
+                                    <nav class="mt-4">
+                                        <ul class="pagination justify-content-center">
+                                            <% for (let p=1; p <=pagination.totalPages; p++) { %>
+                                                <li class="page-item <%= p === pagination.page ? 'active' : '' %>">
+                                                    <a class="page-link"
+                                                        href="/academies?page=<%= p %>&limit=<%= pagination.limit %>&search=<%= encodeURIComponent(filters.search || '') %>&sport=<%= filters.sport || '' %>&status=<%= filters.status || '' %>">
+                                                        <%= p %>
+                                                    </a>
+                                                </li>
+                                                <% } %>
+                                        </ul>
+                                    </nav>
+                                    <% } %>
+
+                    </div>
+            </main>
+    </div>
+
+    <%- include("../partials/footer") %>

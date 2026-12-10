@@ -1,0 +1,335 @@
+<%- include("../partials/head", { title, page }) %>
+
+    <% const performanceList=performances || []; const currentQuery=query || {}; const pageInfo=pagination || {}; const
+        currentPage=Number(pageInfo.page || 1); const totalPages=Number(pageInfo.totalPages || 1); const
+        totalRecords=Number(pageInfo.total || 0); const currentRole=String( role || (user && (user.role ||
+        user.roleName)) || "" ).toUpperCase(); const sportsList=[ "CRICKET" , "FOOTBALL" , "BADMINTON" , "BASKETBALL"
+        , "TENNIS" , "SWIMMING" , "RELAY RACE" ]; %>
+
+        <div class="dashboard-layout">
+
+            <%- include("../partials/dashboard-sidebar", { user, activePage }) %>
+
+                <main class="dashboard-main">
+
+                    <!-- Flash Messages -->
+                    <div class="container-fluid px-0">
+                        <%- include("../partials/flash-messages") %>
+                    </div>
+
+                    <!-- Dashboard Topbar -->
+                    <%- include("../partials/dashboard-topbar", { user, title: "Player Performance" }) %>
+
+                        <div class="container-fluid py-4">
+
+                            <!-- Page Heading -->
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+
+                                <div>
+                                    <h3 class="fw-bold mb-1">Player Performance</h3>
+                                    <p class="text-muted mb-0">
+                                        Track match statistics, ratings and player progress.
+                                    </p>
+                                </div>
+
+                                <% if (currentRole==="COACH" ) { %>
+                                    <a href="/performances/create" class="btn btn-primary">
+                                        <i class="bi bi-plus-circle me-2"></i>
+                                        Record Performance
+                                    </a>
+                                    <% } %>
+
+                            </div>
+
+                            <!-- Filters -->
+                            <div class="card border-0 shadow-sm mb-4">
+
+                                <div class="card-body">
+
+                                    <form action="/performances" method="GET" class="row g-3 align-items-end">
+
+                                        <div class="col-md-4">
+                                            <label class="form-label">Sport</label>
+
+                                            <select name="sport" class="form-select">
+                                                <option value="">All Sports</option>
+
+                                                <% sportsList.forEach(function(sport) { %>
+                                                    <option value="<%= sport %>" <%=currentQuery.sport===sport
+                                                        ? "selected" : "" %>
+                                                        >
+                                                        <%= sport %>
+                                                    </option>
+                                                    <% }); %>
+
+                                            </select>
+                                        </div>
+
+                                        <div class="col-md-4">
+                                            <label class="form-label">Sort By</label>
+
+                                            <select name="sort" class="form-select">
+
+                                                <option value="newest" <%=currentQuery.sort==="newest" ||
+                                                    !currentQuery.sort ? "selected" : "" %>
+                                                    >
+                                                    Newest first
+                                                </option>
+
+                                                <option value="oldest" <%=currentQuery.sort==="oldest" ? "selected" : ""
+                                                    %>
+                                                    >
+                                                    Oldest first
+                                                </option>
+
+                                                <option value="rating" <%=currentQuery.sort==="rating" ? "selected" : ""
+                                                    %>
+                                                    >
+                                                    Highest rating
+                                                </option>
+
+                                            </select>
+                                        </div>
+
+                                        <div class="col-md-4 d-flex gap-2">
+
+                                            <button class="btn btn-primary flex-grow-1" type="submit">
+                                                <i class="bi bi-funnel me-1"></i>
+                                                Apply
+                                            </button>
+
+                                            <a href="/performances" class="btn btn-outline-secondary">
+                                                Reset
+                                            </a>
+
+                                        </div>
+
+                                    </form>
+
+                                </div>
+                            </div>
+
+                            <!-- Performance Records -->
+                            <div class="card border-0 shadow-sm">
+
+                                <div class="card-header bg-transparent border-0 py-3">
+                                    <h5 class="mb-0 fw-semibold">Performance Records</h5>
+                                </div>
+
+                                <div class="card-body p-0">
+
+                                    <% if (performanceList.length===0) { %>
+
+                                        <div class="text-center py-5">
+
+                                            <i class="bi bi-graph-up-arrow display-4 text-muted"></i>
+
+                                            <h5 class="mt-3">No performance records found</h5>
+
+                                            <p class="text-muted mb-0">
+                                                Performance records will appear here after they are submitted.
+                                            </p>
+
+                                        </div>
+
+                                        <% } else { %>
+
+                                            <div class="table-responsive">
+
+                                                <table class="table align-middle mb-0 dashboard-table">
+
+                                                    <thead>
+                                                        <tr>
+                                                            <th class="ps-4">Player</th>
+                                                            <th>Match</th>
+                                                            <th>Team</th>
+                                                            <th>Sport</th>
+                                                            <th>Rating</th>
+                                                            <th>Recorded</th>
+                                                            <th class="text-end pe-4">Action</th>
+                                                        </tr>
+                                                    </thead>
+
+                                                    <tbody>
+
+                                                        <% performanceList.forEach(function(item) { const
+                                                            player=item.playerDetails || {}; const
+                                                            match=item.matchDetails || {}; const team=item.teamDetails
+                                                            || {}; const profileImage=player.profileImage || {}; const
+                                                            imageUrl=profileImage.url || "" ; const
+                                                            playerName=player.name || "Player" ; const
+                                                            playerInitial=playerName.charAt(0).toUpperCase(); const
+                                                            playerEmail=player.email || "" ; const matchName=match.name
+                                                            || "Match" ; const matchRound=match.round || "" ; const
+                                                            coachId=item.coachId ? item.coachId.toString() : "" ; const
+                                                            currentUserId=user && user._id ? user._id.toString() : "" ;
+                                                            const isOwnPerformance=currentRole==="COACH" &&
+                                                            coachId===currentUserId; %>
+
+                                                            <tr>
+
+                                                                <!-- Player -->
+                                                                <td class="ps-4">
+
+                                                                    <div class="d-flex align-items-center gap-2">
+
+                                                                        <% if (imageUrl) { %>
+
+                                                                            <img src="<%= imageUrl %>"
+                                                                                alt="<%= playerName %>"
+                                                                                class="rounded-circle" width="38"
+                                                                                height="38" style="object-fit: cover;">
+
+                                                                            <% } else { %>
+
+                                                                                <span
+                                                                                    class="rounded-circle bg-light text-dark d-inline-flex align-items-center justify-content-center"
+                                                                                    style="width:38px;height:38px;">
+                                                                                    <%= playerInitial %>
+                                                                                </span>
+
+                                                                                <% } %>
+
+                                                                                    <div>
+                                                                                        <div class="fw-semibold">
+                                                                                            <%= playerName %>
+                                                                                        </div>
+
+                                                                                        <small class="text-muted">
+                                                                                            <%= playerEmail %>
+                                                                                        </small>
+                                                                                    </div>
+
+                                                                    </div>
+
+                                                                </td>
+
+                                                                <!-- Match -->
+                                                                <td>
+                                                                    <div class="fw-semibold">
+                                                                        <%= matchName %>
+                                                                    </div>
+
+                                                                    <small class="text-muted">
+                                                                        <%= matchRound %>
+                                                                    </small>
+                                                                </td>
+
+                                                                <!-- Team -->
+                                                                <td>
+                                                                    <%= team.name || "—" %>
+                                                                </td>
+
+                                                                <!-- Sport -->
+                                                                <td>
+                                                                    <span class="badge bg-info-subtle text-info">
+                                                                        <%= item.sport || "—" %>
+                                                                    </span>
+                                                                </td>
+
+                                                                <!-- Rating -->
+                                                                <td>
+
+                                                                    <% if (item.rating !==null && item.rating
+                                                                        !==undefined) { %>
+
+                                                                        <span class="fw-bold text-warning">
+                                                                            <i class="bi bi-star-fill"></i>
+                                                                            <%= item.rating %>/10
+                                                                        </span>
+
+                                                                        <% } else { %>
+
+                                                                            <span class="text-muted">
+                                                                                Not rated
+                                                                            </span>
+
+                                                                            <% } %>
+
+                                                                </td>
+
+                                                                <!-- Date -->
+                                                                <td>
+                                                                    <%= item.createdAt ? new
+                                                                        Date(item.createdAt).toLocaleDateString("en-IN")
+                                                                        : "—" %>
+                                                                </td>
+
+                                                                <!-- Actions -->
+                                                                <td class="text-end pe-4">
+
+                                                                    <a href="/performances/<%= item.slug || item._id %>"
+                                                                        class="btn btn-sm btn-outline-primary">
+                                                                        View
+                                                                    </a>
+
+                                                                    <% if (isOwnPerformance) { %>
+
+                                                                        <a href="/performances/<%= item.slug || item._id %>/edit"
+                                                                            class="btn btn-sm btn-outline-secondary">
+                                                                            Edit
+                                                                        </a>
+
+                                                                        <% } %>
+
+                                                                </td>
+
+                                                            </tr>
+
+                                                            <% }); %>
+
+                                                    </tbody>
+
+                                                </table>
+
+                                            </div>
+
+                                            <!-- Pagination -->
+                                            <% if (totalPages> 1) { %>
+
+                                                <div
+                                                    class="d-flex flex-wrap justify-content-between align-items-center p-3">
+
+                                                    <small class="text-muted">
+                                                        Page <%= currentPage %> of <%= totalPages %>
+                                                                · <%= totalRecords %> records
+                                                    </small>
+
+                                                    <div class="d-flex gap-2">
+
+                                                        <% if (currentPage> 1) { %>
+
+                                                            <a class="btn btn-sm btn-outline-secondary"
+                                                                href="?page=<%= currentPage - 1 %>&sport=<%= currentQuery.sport || '' %>&sort=<%= currentQuery.sort || 'newest' %>">
+                                                                Previous
+                                                            </a>
+
+                                                            <% } %>
+
+                                                                <% if (currentPage < totalPages) { %>
+
+                                                                    <a class="btn btn-sm btn-outline-secondary"
+                                                                        href="?page=<%= currentPage + 1 %>&sport=<%= currentQuery.sport || '' %>&sort=<%= currentQuery.sort || 'newest' %>">
+                                                                        Next
+                                                                    </a>
+
+                                                                    <% } %>
+
+                                                    </div>
+
+                                                </div>
+
+                                                <% } %>
+
+                                                    <% } %>
+
+                                </div>
+                            </div>
+
+                        </div>
+
+                </main>
+
+        </div>
+
+        <%- include("../partials/footer") %>

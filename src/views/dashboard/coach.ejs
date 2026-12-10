@@ -1,0 +1,325 @@
+<%- include("../partials/head", { title, page }) %>
+
+    <% const analytics=dashboard.analytics || {}; const matches=analytics.matches || {}; const
+        percentages=analytics.matchPercentages || {}; const performance=analytics.performance || {}; const
+        teams=analytics.teams || {}; const players=analytics.players || {}; const topPlayers=analytics.topPlayers || [];
+        const recentPerformances=analytics.recentPerformances || []; const activeTeams=teams.active || dashboard.teams
+        || 0; const totalPlayers=players.total || dashboard.players || 0; const upcomingMatches=matches.upcoming ||
+        dashboard.upcomingMatches || 0; const completedMatches=matches.completed || dashboard.completedMatches || 0;
+        const liveMatches=matches.live || dashboard.liveMatches || 0; %>
+
+        <div class="dashboard-layout">
+
+            <%- include("../partials/dashboard-sidebar", { user, activePage }) %>
+
+                <main class="dashboard-main">
+
+                    <%- include("../partials/dashboard-topbar", { user, title: "Coach Dashboard" }) %>
+
+                        <div class="dashboard-content">
+
+                            <!-- Dashboard Heading -->
+                            <div class="dashboard-heading">
+                                <div>
+                                    <span class="section-kicker">COACHING CENTRE</span>
+                                    <h2>Welcome, Coach <%= user.name %> 👋</h2>
+                                    <p>Monitor your teams and player development.</p>
+                                </div>
+                            </div>
+
+                            <!-- Statistics -->
+                            <div class="row g-3">
+
+                                <div class="col-sm-6 col-xl-3">
+                                    <div class="stat-card">
+                                        <div class="stat-icon purple">
+                                            <i class="bi bi-people"></i>
+                                        </div>
+                                        <span>Active Teams</span>
+                                        <h3>
+                                            <%= activeTeams %>
+                                        </h3>
+                                        <small>Teams under your coaching</small>
+                                    </div>
+                                </div>
+
+                                <div class="col-sm-6 col-xl-3">
+                                    <div class="stat-card">
+                                        <div class="stat-icon orange">
+                                            <i class="bi bi-person-running"></i>
+                                        </div>
+                                        <span>Players</span>
+                                        <h3>
+                                            <%= totalPlayers %>
+                                        </h3>
+                                        <small>Your team players</small>
+                                    </div>
+                                </div>
+
+                                <div class="col-sm-6 col-xl-3">
+                                    <div class="stat-card">
+                                        <div class="stat-icon blue">
+                                            <i class="bi bi-calendar-event"></i>
+                                        </div>
+                                        <span>Upcoming Matches</span>
+                                        <h3>
+                                            <%= upcomingMatches %>
+                                        </h3>
+                                        <small>Scheduled matches</small>
+                                    </div>
+                                </div>
+
+                                <div class="col-sm-6 col-xl-3">
+                                    <div class="stat-card">
+                                        <div class="stat-icon green">
+                                            <i class="bi bi-star"></i>
+                                        </div>
+                                        <span>Average Rating</span>
+                                        <h3>
+                                            <%= Number(performance.averageRating || 0).toFixed(1) %>
+                                        </h3>
+                                        <small>Player performance rating</small>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <!-- Match Charts -->
+                            <div class="row g-3 mt-1">
+
+                                <div class="col-xl-7">
+                                    <div class="dashboard-card">
+                                        <div class="card-heading">
+                                            <div>
+                                                <h5>Match Results</h5>
+                                                <p>Wins, losses and draws</p>
+                                            </div>
+                                        </div>
+
+                                        <div class="chart-container">
+                                            <canvas id="coachMatchChart"></canvas>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-xl-5">
+                                    <div class="dashboard-card">
+                                        <div class="card-heading">
+                                            <div>
+                                                <h5>Match Results Distribution</h5>
+                                                <p>Win, loss and draw percentages</p>
+                                            </div>
+                                        </div>
+
+                                        <div class="chart-container">
+                                            <canvas id="coachPercentageChart"></canvas>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <!-- Match Summary -->
+                            <div class="row g-3 mt-1">
+
+                                <div class="col-md-4">
+                                    <div class="mini-stat-card">
+                                        <span>Completed Matches</span>
+                                        <h3>
+                                            <%= completedMatches %>
+                                        </h3>
+                                        <small>Finished matches</small>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <div class="mini-stat-card">
+                                        <span>Live Matches</span>
+                                        <h3>
+                                            <%= liveMatches %>
+                                        </h3>
+                                        <small>Currently live</small>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <div class="mini-stat-card">
+                                        <span>Performance Records</span>
+                                        <h3>
+                                            <%= performance.totalRecords || 0 %>
+                                        </h3>
+                                        <small>Recorded performances</small>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <!-- Top Performing Players -->
+                            <div class="dashboard-card mt-4">
+
+                                <div class="card-heading">
+                                    <div>
+                                        <h5>Top Performing Players</h5>
+                                        <p>Players with the highest average ratings</p>
+                                    </div>
+                                </div>
+
+                                <div class="table-responsive">
+                                    <table class="table dashboard-table align-middle">
+
+                                        <thead>
+                                            <tr>
+                                                <th>Player</th>
+                                                <th>Sport</th>
+                                                <th>Matches Played</th>
+                                                <th>Average Rating</th>
+                                            </tr>
+                                        </thead>
+
+                                        <tbody>
+
+                                            <% if (topPlayers.length> 0) { %>
+
+                                                <% topPlayers.forEach((item)=> {
+                                                    const player = item.player || {};
+                                                    const sports = player.sports || "—";
+                                                    %>
+
+                                                    <tr>
+                                                        <td>
+                                                            <strong>
+                                                                <%= player.name || "Player" %>
+                                                            </strong>
+                                                        </td>
+
+                                                        <td>
+                                                            <%= Array.isArray(sports) ? sports.join(", ") : sports %>
+                                        </td>
+
+                                        <td>
+                                            <%= item.matchesPlayed || 0 %>
+                                        </td>
+
+                                        <td>
+                                            <span class=" rating-value">
+                                                                <i class="bi bi-star-fill"></i>
+                                                                <%= Number(item.averageRating || 0).toFixed(1) %>
+                                                                    </span>
+                                                        </td>
+                                                    </tr>
+
+                                                    <% }) %>
+
+                                                        <% } else { %>
+
+                                                            <tr>
+                                                                <td colspan="4" class="text-center py-4">
+                                                                    No performance records available.
+                                                                </td>
+                                                            </tr>
+
+                                                            <% } %>
+
+                                        </tbody>
+
+                                    </table>
+                                </div>
+
+                            </div>
+
+                            <!-- Recent Performance Records -->
+                            <div class="dashboard-card mt-4">
+
+                                <div class="card-heading">
+                                    <div>
+                                        <h5>Recent Performance Records</h5>
+                                        <p>Latest player performance submissions</p>
+                                    </div>
+                                </div>
+
+                                <div class="table-responsive">
+                                    <table class="table dashboard-table align-middle">
+
+                                        <thead>
+                                            <tr>
+                                                <th>Player ID</th>
+                                                <th>Sport</th>
+                                                <th>Rating</th>
+                                                <th>Date</th>
+                                            </tr>
+                                        </thead>
+
+                                        <tbody>
+
+                                            <% if (recentPerformances.length> 0) { %>
+
+                                                <% recentPerformances.forEach((item)=> { %>
+
+                                                    <tr>
+                                                        <td>
+                                                            <%= item.playerId || "—" %>
+                                                        </td>
+
+                                                        <td>
+                                                            <%= item.sport || "—" %>
+                                                        </td>
+
+                                                        <td>
+                                                            <%= item.rating !=null ? item.rating : "Not rated" %>
+                                                        </td>
+
+                                                        <td>
+                                                            <%= item.createdAt ? new
+                                                                Date(item.createdAt).toLocaleDateString("en-IN") : "—"
+                                                                %>
+                                                        </td>
+                                                    </tr>
+
+                                                    <% }) %>
+
+                                                        <% } else { %>
+
+                                                            <tr>
+                                                                <td colspan="4" class="text-center py-4">
+                                                                    No recent performances.
+                                                                </td>
+                                                            </tr>
+
+                                                            <% } %>
+
+                                        </tbody>
+
+                                    </table>
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                </main>
+
+        </div>
+
+        <!-- Dashboard Chart Data -->
+        <script type="application/json" id="dashboard-data"><%- JSON.stringify({
+    coachMatches: [
+        matches.wins || 0,
+        matches.losses || 0,
+        matches.draws || 0
+    ],
+    coachPercentages: [
+        percentages.win || 0,
+        percentages.loss || 0,
+        percentages.draw || 0
+    ]
+}).replace(/</g, "\\u003c") %></script>
+
+        <!-- Scripts -->
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <script src="/js/main.js"></script>
+        <script src="/js/dashboard.js"></script>
+
+        </body>
+
+        </html>

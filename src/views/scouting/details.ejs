@@ -1,0 +1,239 @@
+
+<%- include("../partials/head", { title, page }) %>
+<%- include("../partials/dashboard-sidebar", { user, activePage, csrfToken }) %>
+
+<div class="dashboard-layout">
+    <main class="dashboard-main">
+        <%- include("../partials/dashboard-topbar", { user, title }) %>
+
+        <section class="dashboard-content">
+            <div class="container-fluid py-4">
+
+                <% if (successMessages && successMessages.length) { %>
+                    <% successMessages.forEach(message => { %>
+                        <div class="alert alert-success"><%= message %></div>
+                    <% }) %>
+                <% } %>
+
+                <% if (errorMessages && errorMessages.length) { %>
+                    <% errorMessages.forEach(message => { %>
+                        <div class="alert alert-danger"><%= message %></div>
+                    <% }) %>
+                <% } %>
+
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+                    <div>
+                        <h3 class="fw-bold mb-1">Scouting Report</h3>
+                        <p class="text-muted mb-0">Player assessment and recruitment details.</p>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <a href="/scouting" class="btn btn-outline-secondary">Back</a>
+                        <a href="/scouting/report/<%= report._id %>/edit" class="btn btn-primary">
+                            <i class="bi bi-pencil me-1"></i> Edit
+                        </a>
+                    </div>
+                </div>
+
+                <div class="row g-4">
+                    <div class="col-lg-4">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-body">
+                                <div class="text-center py-3">
+                                    <div class="rounded-circle bg-primary-subtle text-primary d-inline-flex align-items-center justify-content-center mb-3"
+                                        style="width:76px;height:76px;">
+                                        <i class="bi bi-person-fill fs-1"></i>
+                                    </div>
+                                    <h4 class="fw-bold mb-1"><%= report.player?.name || "Player unavailable" %></h4>
+                                    <p class="text-muted mb-2"><%= report.player?.email || "" %></p>
+                                    <span class="badge bg-primary"><%= report.sport %></span>
+                                </div>
+
+                                <hr>
+
+                                <p class="mb-2"><strong>Position:</strong> <%= report.position || "Not specified" %></p>
+                                <p class="mb-2"><strong>Scout:</strong> <%= report.scout?.name || "Unavailable" %></p>
+                                <p class="mb-2"><strong>Created:</strong>
+                                    <%= report.createdAt ? new Date(report.createdAt).toLocaleDateString() : "—" %>
+                                </p>
+                                <p class="mb-0"><strong>Last Updated:</strong>
+                                    <%= report.updatedAt ? new Date(report.updatedAt).toLocaleDateString() : "—" %>
+                                </p>
+
+                                <% if (report.player?._id) { %>
+                                    <a href="/scouting/player/<%= report.player._id %>/history"
+                                        class="btn btn-outline-primary w-100 mt-3">
+                                        View Player Scouting History
+                                    </a>
+                                <% } %>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-8">
+                        <div class="card border-0 shadow-sm mb-4">
+                            <div class="card-header bg-white py-3">
+                                <h5 class="mb-0 fw-semibold">Ability Ratings</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row text-center g-3">
+                                    <div class="col-md-4">
+                                        <small class="text-muted">Current Ability</small>
+                                        <h2 class="fw-bold text-primary"><%= Number(report.currentAbility || 0).toFixed(1) %></h2>
+                                        <small class="text-muted">Out of 10</small>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <small class="text-muted">Potential Ability</small>
+                                        <h2 class="fw-bold text-info"><%= Number(report.potentialAbility || 0).toFixed(1) %></h2>
+                                        <small class="text-muted">Out of 10</small>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <small class="text-muted">Overall Rating</small>
+                                        <h2 class="fw-bold text-success"><%= Number(report.overallRating || 0).toFixed(1) %></h2>
+                                        <small class="text-muted">Out of 10</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card border-0 shadow-sm mb-4">
+                            <div class="card-header bg-white py-3">
+                                <h5 class="mb-0 fw-semibold">Strengths & Weaknesses</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row g-4">
+                                    <div class="col-md-6">
+                                        <h6 class="text-success fw-bold">Strengths</h6>
+                                        <% if (report.strengths?.length) { %>
+                                            <ul class="mb-0">
+                                                <% report.strengths.forEach(item => { %>
+                                                    <li class="mb-1"><%= item %></li>
+                                                <% }) %>
+                                            </ul>
+                                        <% } else { %>
+                                            <p class="text-muted mb-0">No strengths recorded.</p>
+                                        <% } %>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <h6 class="text-danger fw-bold">Weaknesses</h6>
+                                        <% if (report.weaknesses?.length) { %>
+                                            <ul class="mb-0">
+                                                <% report.weaknesses.forEach(item => { %>
+                                                    <li class="mb-1"><%= item %></li>
+                                                <% }) %>
+                                            </ul>
+                                        <% } else { %>
+                                            <p class="text-muted mb-0">No weaknesses recorded.</p>
+                                        <% } %>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card border-0 shadow-sm mb-4">
+                            <div class="card-header bg-white py-3">
+                                <h5 class="mb-0 fw-semibold">Detailed Assessment</h5>
+                            </div>
+                            <div class="card-body">
+                                <h6 class="fw-bold">Tactical</h6>
+                                <p class="text-muted"><%= report.tacticalAssessment || "No assessment recorded." %></p>
+
+                                <hr>
+
+                                <h6 class="fw-bold">Physical</h6>
+                                <p class="text-muted"><%= report.physicalAssessment || "No assessment recorded." %></p>
+
+                                <hr>
+
+                                <h6 class="fw-bold">Mental</h6>
+                                <p class="text-muted"><%= report.mentalAssessment || "No assessment recorded." %></p>
+                            </div>
+                        </div>
+
+                        <div class="card border-0 shadow-sm mb-4">
+                            <div class="card-header bg-white py-3">
+                                <h5 class="mb-0 fw-semibold">Recommendation & Recruitment</h5>
+                            </div>
+                            <div class="card-body">
+                                <p>
+                                    <strong>Recommendation:</strong>
+                                    <span class="badge bg-info">
+                                        <%= report.recommendation.replace(/_/g, " ") %>
+                                    </span>
+                                </p>
+                                <p>
+                                    <strong>Recruitment Status:</strong>
+                                    <span class="badge bg-secondary">
+                                        <%= report.recruitmentStatus.replace(/_/g, " ") %>
+                                    </span>
+                                </p>
+                                <p><strong>Next Action:</strong> <%= report.nextAction || "Not specified" %></p>
+                                <p><strong>Next Review:</strong>
+                                    <%= report.nextReviewDate ? new Date(report.nextReviewDate).toLocaleDateString() : "Not scheduled" %>
+                                </p>
+                                <p class="mb-0"><strong>Notes:</strong> <%= report.notes || "No notes." %></p>
+                            </div>
+                        </div>
+
+                        <% if (["ADMIN", "MANAGER"].includes(user.role)) { %>
+                            <div class="card border-0 shadow-sm mb-4">
+                                <div class="card-header bg-white py-3">
+                                    <h5 class="mb-0 fw-semibold">Update Recruitment Status</h5>
+                                </div>
+                                <div class="card-body">
+                                    <form method="POST"
+                                        action="/scouting/report/<%= report._id %>/recruitment-status">
+                                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+                                        <div class="row g-3">
+                                            <div class="col-md-6">
+                                                <label class="form-label">Recruitment Status</label>
+                                                <select name="recruitmentStatus" class="form-select" required>
+                                                    <% ["IDENTIFIED","UNDER_REVIEW","SHORTLISTED","CONTACTED","TRIAL_INVITED","SIGNED","REJECTED","ARCHIVED"].forEach(item => { %>
+                                                        <option value="<%= item %>" <%= report.recruitmentStatus === item ? "selected" : "" %>>
+                                                            <%= item.replace(/_/g, " ") %>
+                                                        </option>
+                                                    <% }) %>
+                                                </select>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label">Notes</label>
+                                                <input type="text" name="notes" class="form-control"
+                                                    value="<%= report.notes || '' %>">
+                                            </div>
+                                            <div class="col-12">
+                                                <button type="submit" class="btn btn-primary">
+                                                    Update Status
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+
+                            <div class="card border-0 shadow-sm border-start border-danger border-3">
+                                <div class="card-body d-flex justify-content-between align-items-center flex-wrap gap-3">
+                                    <div>
+                                        <h6 class="fw-bold mb-1">Delete Scouting Report</h6>
+                                        <small class="text-muted">This will archive the report using soft deletion.</small>
+                                    </div>
+                                    <form method="POST"
+                                        action="/scouting/report/<%= report._id %>/delete"
+                                        onsubmit="return confirm('Are you sure you want to delete this report?')">
+                                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                        <button type="submit" class="btn btn-outline-danger">
+                                            <i class="bi bi-trash me-1"></i> Delete Report
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        <% } %>
+
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <%- include("../partials/footer") %>
+    </main>
+</div>

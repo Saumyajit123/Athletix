@@ -1,0 +1,256 @@
+
+<%- include("../partials/head", {
+    title: "Player Development | Athletix",
+    page: "player-development"
+}) %>
+
+<div class="dashboard-layout">
+    <%- include("../partials/dashboard-sidebar", {
+        user,
+        activePage: "player-development",
+        csrfToken
+    }) %>
+
+    <main class="dashboard-main">
+        <%- include("../partials/dashboard-topbar", {
+            user,
+            title: "Player Development"
+        }) %>
+
+        <div class="dashboard-content">
+            <div class="container-fluid py-4">
+
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+                    <div>
+                        <h2 class="fw-bold mb-1">Player Development</h2>
+                        <p class="text-muted mb-0">
+                            Assessments, performance scores and development history
+                        </p>
+                    </div>
+
+                    <% if (user.role !== "PLAYER") { %>
+                        <a href="/player-development/create" class="btn btn-primary">
+                            <i class="bi bi-plus-circle me-1"></i> New Assessment
+                        </a>
+                    <% } %>
+                </div>
+
+                <% if (flashSuccess && flashSuccess.length) { %>
+                    <% flashSuccess.forEach(message => { %>
+                        <div class="alert alert-success alert-dismissible fade show">
+                            <%= message %>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    <% }) %>
+                <% } %>
+
+                <% if (flashError && flashError.length) { %>
+                    <% flashError.forEach(message => { %>
+                        <div class="alert alert-danger alert-dismissible fade show">
+                            <%= message %>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    <% }) %>
+                <% } %>
+
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-body">
+                        <form method="GET" action="/player-development">
+                            <div class="row g-3 align-items-end">
+
+                                <div class="col-md-3">
+                                    <label class="form-label">Sport</label>
+                                    <input type="text" name="sport"
+                                        class="form-control"
+                                        value="<%= filters?.sport || '' %>"
+                                        placeholder="e.g. FOOTBALL">
+                                </div>
+
+                                <% if (user.role !== "PLAYER") { %>
+                                    <div class="col-md-3">
+                                        <label class="form-label">Player ID</label>
+                                        <input type="text" name="playerId"
+                                            class="form-control"
+                                            value="<%= filters?.playerId || '' %>"
+                                            placeholder="Player ID">
+                                    </div>
+                                <% } %>
+
+                                <div class="col-md-2">
+                                    <label class="form-label">From</label>
+                                    <input type="date" name="fromDate"
+                                        class="form-control"
+                                        value="<%= filters?.fromDate || '' %>">
+                                </div>
+
+                                <div class="col-md-2">
+                                    <label class="form-label">To</label>
+                                    <input type="date" name="toDate"
+                                        class="form-control"
+                                        value="<%= filters?.toDate || '' %>">
+                                </div>
+
+                                <div class="col-md-2 d-flex gap-2">
+                                    <button class="btn btn-primary flex-fill" type="submit">
+                                        Filter
+                                    </button>
+                                    <a href="/player-development"
+                                        class="btn btn-outline-secondary">
+                                        Reset
+                                    </a>
+                                </div>
+
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-transparent py-3 d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Assessment Records</h5>
+                        <span class="badge bg-primary">
+                            <%= pagination.total %> Records
+                        </span>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="ps-4">Player</th>
+                                    <th>Sport</th>
+                                    <th>Coach</th>
+                                    <th>Assessment Date</th>
+                                    <th>Overall Score</th>
+                                    <th class="text-end pe-4">Actions</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                <% if (assessments && assessments.length) { %>
+                                    <% assessments.forEach(item => { %>
+                                        <tr>
+                                            <td class="ps-4">
+                                                <div class="fw-semibold">
+                                                    <%= item.playerId?.name || "Unknown Player" %>
+                                                </div>
+                                                <small class="text-muted">
+                                                    <%= item.playerId?.email || "" %>
+                                                </small>
+                                            </td>
+
+                                            <td>
+                                                <span class="badge bg-secondary">
+    <%= item.sport %>
+</span>
+                                            </td>
+
+                                            <td>
+                                                <%= item.coachId?.name || "—" %>
+                                            </td>
+
+                                            <td>
+                                                <%= item.assessmentDate
+                                                    ? new Date(item.assessmentDate).toLocaleDateString("en-IN")
+                                                    : "—" %>
+                                            </td>
+
+                                            <td>
+                                                <span class="fw-bold">
+                                                    <%= Number(item.overallScore || 0).toFixed(2) %>/10
+                                                </span>
+
+                                                <div class="progress mt-1"
+                                                    style="height:5px; min-width:90px;">
+                                                    <div class="progress-bar js-progress-bar"
+                                                        data-progress="<%= Math.min(Number(item.overallScore || 0) * 10, 100) %>"
+                                                        role="progressbar"
+                                                        aria-valuenow="<%= Number(item.overallScore || 0) * 10 %>"
+                                                        aria-valuemin="0"
+                                                        aria-valuemax="100">
+                                                    </div>
+                                                </div>
+                                            </td>
+
+                                            <td class="text-end pe-4">
+                                                <a href="/player-development/<%= item._id %>"
+                                                    class="btn btn-sm btn-outline-primary">
+                                                    View
+                                                </a>
+
+                                                <% if (user.role !== "PLAYER") { %>
+                                                    <a href="/player-development/<%= item._id %>/edit"
+                                                        class="btn btn-sm btn-outline-secondary">
+                                                        Edit
+                                                    </a>
+                                                <% } %>
+
+                                                <a href="/player-development/history/<%= item.playerId?._id %>"
+                                                    class="btn btn-sm btn-outline-info">
+                                                    History
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    <% }) %>
+                                <% } else { %>
+                                    <tr>
+                                        <td colspan="6" class="text-center py-5">
+                                            <i class="bi bi-clipboard2-data display-5 text-muted"></i>
+                                            <h5 class="mt-3">No assessments found</h5>
+                                            <p class="text-muted mb-0">
+                                                There are no player development records matching these filters.
+                                            </p>
+                                        </td>
+                                    </tr>
+                                <% } %>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <% if (pagination.totalPages > 1) { %>
+                        <div class="card-footer bg-transparent">
+                            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                                <small class="text-muted">
+                                    Page <%= pagination.page %> of <%= pagination.totalPages %>
+                                    · <%= pagination.total %> records
+                                </small>
+
+                                <div class="d-flex gap-2">
+                                    <% if (pagination.page > 1) { %>
+                                        <a class="btn btn-sm btn-outline-secondary"
+                                            href="?page=<%= pagination.page - 1 %>&sport=<%= encodeURIComponent(filters?.sport || '') %>&playerId=<%= encodeURIComponent(filters?.playerId || '') %>&fromDate=<%= filters?.fromDate || '' %>&toDate=<%= filters?.toDate || '' %>">
+                                            Previous
+                                        </a>
+                                    <% } %>
+
+                                    <% if (pagination.page < pagination.totalPages) { %>
+                                        <a class="btn btn-sm btn-outline-secondary"
+                                            href="?page=<%= pagination.page + 1 %>&sport=<%= encodeURIComponent(filters?.sport || '') %>&playerId=<%= encodeURIComponent(filters?.playerId || '') %>&fromDate=<%= filters?.fromDate || '' %>&toDate=<%= filters?.toDate || '' %>">
+                                            Next
+                                        </a>
+                                    <% } %>
+                                </div>
+                            </div>
+                        </div>
+                    <% } %>
+                </div>
+
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll(".js-progress-bar").forEach(function (bar) {
+        const progress = Math.max(
+            0,
+            Math.min(Number(bar.dataset.progress) || 0, 100)
+        );
+
+        bar.style.width = progress + "%";
+    });
+});
+</script>
+
+<%- include("../partials/footer") %>

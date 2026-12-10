@@ -1,0 +1,288 @@
+<%- include("../partials/head", { title, page }) %>
+
+    <div class="dashboard-layout">
+
+        <%- include("../partials/dashboard-sidebar", { user, activePage }) %>
+
+            <main class="dashboard-main">
+
+                <%- include("../partials/dashboard-topbar", { user, title }) %>
+
+                    <section class="dashboard-content">
+
+                        <div class="mb-4">
+                            <a href="/matches" class="text-decoration-none text-muted">
+                                <i class="bi bi-arrow-left me-1"></i> Back to Matches
+                            </a>
+
+                            <h2 class="fw-bold mt-3 mb-1">Schedule New Match</h2>
+
+                            <p class="text-muted">
+                                Create a fixture between two registered teams.
+                            </p>
+                        </div>
+
+                        <% if (errors && errors.length) { %>
+                            <div class="alert alert-danger">
+                                <ul class="mb-0">
+                                    <% errors.forEach((error)=> { %>
+                                        <li>
+                                            <%= error %>
+                                        </li>
+                                        <% }) %>
+                                </ul>
+                            </div>
+                            <% } %>
+
+                                <div class="dashboard-card">
+
+                                    <form action="/matches" method="POST">
+
+                                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+                                        <div class="row g-4">
+
+                                            <div class="col-md-12">
+
+                                                <label class="form-label fw-semibold">
+                                                    Tournament <span class="text-danger">*</span>
+                                                </label>
+
+                                                <select name="tournamentIdentifier" id="tournamentSelect"
+                                                    class="form-select" required>
+
+                                                    <option value="">Select Tournament</option>
+
+                                                    <% formData.tournaments.forEach((tournament)=> { %>
+
+                                                        <option value="<%= tournament.slug %>"
+                                                            data-sport="<%= tournament.sport %>"
+                                                            data-venue="<%= tournament.venue %>"
+                                                            data-start="<%= new Date(tournament.startDate).toISOString().slice(0, 16) %>"
+                                                            data-end="<%= new Date(tournament.endDate).toISOString().slice(0, 16) %>"
+                                                            <%=formDataValues.tournamentIdentifier===tournament.slug
+                                                            ? "selected" : "" %>>
+
+                                                            <%= tournament.name %> - <%= tournament.sport %>
+
+                                                        </option>
+
+                                                        <% }) %>
+
+                                                </select>
+
+                                                <% if (!formData.tournaments.length) { %>
+                                                    <small class="text-danger">
+                                                        No approved tournaments available. Get a tournament approved
+                                                        first.
+                                                    </small>
+                                                    <% } %>
+
+                                            </div>
+
+                                            <div class="col-md-6">
+
+                                                <label class="form-label fw-semibold">
+                                                    Team A <span class="text-danger">*</span>
+                                                </label>
+
+                                                <select name="teamA" id="teamASelect" class="form-select" required>
+
+                                                    <option value="">Select Team A</option>
+
+                                                    <% formData.teams.forEach((team)=> { %>
+
+                                                        <option value="<%= team.slug %>" data-sport="<%= team.sport %>"
+                                                            <%=formDataValues.teamA===team.slug ? "selected" : "" %>>
+
+                                                            <%= team.name %> - <%= team.sport %>
+
+                                                        </option>
+
+                                                        <% }) %>
+
+                                                </select>
+
+                                            </div>
+
+                                            <div class="col-md-6">
+
+                                                <label class="form-label fw-semibold">
+                                                    Team B <span class="text-danger">*</span>
+                                                </label>
+
+                                                <select name="teamB" id="teamBSelect" class="form-select" required>
+
+                                                    <option value="">Select Team B</option>
+
+                                                    <% formData.teams.forEach((team)=> { %>
+
+                                                        <option value="<%= team.slug %>" data-sport="<%= team.sport %>"
+                                                            <%=formDataValues.teamB===team.slug ? "selected" : "" %>>
+
+                                                            <%= team.name %> - <%= team.sport %>
+
+                                                        </option>
+
+                                                        <% }) %>
+
+                                                </select>
+
+                                            </div>
+
+                                            <div class="col-md-6">
+
+                                                <label class="form-label fw-semibold">
+                                                    Match Name
+                                                </label>
+
+                                                <input type="text" name="name" class="form-control"
+                                                    placeholder="Example: Final Match" maxlength="100"
+                                                    value="<%= formDataValues.name || '' %>">
+
+                                            </div>
+
+                                            <div class="col-md-6">
+
+                                                <label class="form-label fw-semibold">
+                                                    Round <span class="text-danger">*</span>
+                                                </label>
+
+                                                <input type="text" name="round" class="form-control"
+                                                    placeholder="Example: Quarter Final" minlength="2" maxlength="50"
+                                                    required value="<%= formDataValues.round || '' %>">
+
+                                            </div>
+
+                                            <div class="col-md-6">
+
+                                                <label class="form-label fw-semibold">
+                                                    Match Date and Time <span class="text-danger">*</span>
+                                                </label>
+
+                                                <input type="datetime-local" name="scheduledAt" id="scheduledAt"
+                                                    class="form-control" required
+                                                    value="<%= formDataValues.scheduledAt || '' %>">
+
+                                            </div>
+
+                                            <div class="col-md-6">
+
+                                                <label class="form-label fw-semibold">
+                                                    Venue <span class="text-danger">*</span>
+                                                </label>
+
+                                                <input type="text" name="venue" id="matchVenue" class="form-control"
+                                                    minlength="3" maxlength="200" required placeholder="Match venue"
+                                                    value="<%= formDataValues.venue || '' %>">
+
+                                            </div>
+
+                                            <div class="col-12">
+
+                                                <div class="alert alert-info mb-0">
+                                                    <i class="bi bi-info-circle me-2"></i>
+                                                    Both teams must be active, belong to the tournament sport,
+                                                    and have approved player registrations.
+                                                </div>
+
+                                            </div>
+
+                                            <div class="col-12 d-flex justify-content-end gap-2">
+
+                                                <a href="/matches" class="btn btn-outline-secondary">
+                                                    Cancel
+                                                </a>
+
+                                                <button type="submit" class="btn btn-primary"
+                                                    <%=!formData.tournaments.length || formData.teams.length < 2
+                                                    ? "disabled" : "" %>>
+
+                                                    <i class="bi bi-calendar-check me-1"></i>
+                                                    Schedule Match
+
+                                                </button>
+
+                                            </div>
+
+                                        </div>
+
+                                    </form>
+
+                                </div>
+
+                    </section>
+
+            </main>
+
+    </div>
+
+    <%- include("../partials/footer") %>
+
+        <script>
+            document.addEventListener("DOMContentLoaded", () => {
+
+                const tournamentSelect = document.getElementById("tournamentSelect");
+                const teamASelect = document.getElementById("teamASelect");
+                const teamBSelect = document.getElementById("teamBSelect");
+                const scheduledAt = document.getElementById("scheduledAt");
+                const venue = document.getElementById("matchVenue");
+
+                const allTeamOptions = Array.from(teamASelect.options).slice(1);
+
+                function updateTeams() {
+
+                    const selectedOption =
+                        tournamentSelect.options[tournamentSelect.selectedIndex];
+
+                    const sport = selectedOption?.dataset.sport || "";
+
+                    [teamASelect, teamBSelect].forEach((select) => {
+
+                        const previousValue = select.value;
+
+                        select.innerHTML = '<option value="">Select Team</option>';
+
+                        allTeamOptions.forEach((option) => {
+
+                            if (option.dataset.sport === sport) {
+                                select.appendChild(option.cloneNode(true));
+                            }
+
+                        });
+
+                        if (Array.from(select.options).some((option) => option.value === previousValue)) {
+                            select.value = previousValue;
+                        }
+
+                    });
+
+                    if (selectedOption?.dataset.venue && !venue.value) {
+                        venue.value = selectedOption.dataset.venue;
+                    }
+
+                    if (selectedOption?.dataset.start) {
+                        scheduledAt.min = selectedOption.dataset.start;
+                    }
+
+                    if (selectedOption?.dataset.end) {
+                        scheduledAt.max = selectedOption.dataset.end;
+                    }
+                }
+
+                tournamentSelect.addEventListener("change", updateTeams);
+
+                teamASelect.addEventListener("change", () => {
+
+                    const teamA = teamASelect.value;
+
+                    Array.from(teamBSelect.options).forEach((option) => {
+                        option.disabled = Boolean(teamA && option.value === teamA);
+                    });
+
+                });
+
+                updateTeams();
+
+            });
+        </script>

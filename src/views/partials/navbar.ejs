@@ -1,0 +1,126 @@
+<% const navPage = typeof page === "undefined" ? "" : page; %>
+<nav class="navbar navbar-expand-lg site-navbar fixed-top">
+    <div class="container">
+
+        <a class="navbar-brand brand-logo" href="/">
+            <span class="brand-icon">
+                <i class="bi bi-trophy-fill"></i>
+            </span>
+            ATHLETIX<span class="brand-dot">.</span>
+        </a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="mainNavbar">
+
+            <% if (user) { %>
+
+                <ul class="navbar-nav mx-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/dashboard">Dashboard</a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="/chat">
+                            Messages
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="/profile">Profile</a>
+                    </li>
+                </ul>
+
+                <div class="d-flex align-items-center gap-3">
+
+                    <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle theme">
+                        <i class="bi bi-moon-stars"></i>
+                    </button>
+
+                    <div class="dropdown">
+                        <button class="btn user-dropdown dropdown-toggle" data-bs-toggle="dropdown">
+                            <% if (user.profileImage && user.profileImage.url) { %>
+                                <img src="<%= user.profileImage.url %>" class="nav-avatar" alt="Profile">
+                                <% } else { %>
+                                    <span class="nav-avatar avatar-placeholder">
+                                        <%= user.name ? user.name.charAt(0).toUpperCase() : "U" %>
+                                    </span>
+                                    <% } %>
+
+                                        <span>
+                                            <%= user.name %>
+                                        </span>
+                        </button>
+
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li>
+                                <a class="dropdown-item" href="/profile">
+                                    <i class="bi bi-person me-2"></i>My Profile
+                                </a>
+                            </li>
+
+                            <li>
+                                <a class="dropdown-item" href="/chat">
+                                    <i class="bi bi-chat-dots me-2"></i>Messages
+                                </a>
+                            </li>
+
+                            <li>
+                                <hr class="dropdown-divider">
+                            </li>
+
+                            <li>
+                                <form action="/logout" method="POST">
+                                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+                                    <button class="dropdown-item text-danger" type="submit">
+                                        <i class="bi bi-box-arrow-right me-2"></i>Logout
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+
+                </div>
+
+                <% } else { %>
+
+                    <ul class="navbar-nav mx-auto">
+                        <li class="nav-item">
+                            <a class="nav-link <%= navPage === 'about' ? 'active' : '' %>" href="/about">About</a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link <%= navPage === 'features' ? 'active' : '' %>" href="/features">Features</a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link <%= navPage === 'sports' ? 'active' : '' %>" href="/sports">Sports</a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link <%= navPage === 'contact' ? 'active' : '' %>" href="/contact">Contact</a>
+                        </li>
+                    </ul>
+
+                    <div class="d-flex gap-2 align-items-center">
+                        <button type="button" class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+                            <i class="bi bi-sun-fill"></i>
+                        </button>
+
+                        <a href="/login" class="btn login-btn">
+                            Login
+                        </a>
+
+                        <a class="btn btn-primary-custom rounded-pill px-4" href="/register">
+                            Get Started
+                        </a>
+                    </div>
+
+                    <% } %>
+
+        </div>
+    </div>
+</nav>

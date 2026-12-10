@@ -1,0 +1,251 @@
+<%- include("../partials/head", { title, page }) %>
+
+    <div class="dashboard-layout">
+        <%- include("../partials/dashboard-sidebar", { user, activePage }) %>
+
+            <main class="dashboard-main">
+                <%- include("../partials/dashboard-topbar", { user, title }) %>
+
+                    <div class="container-fluid py-4">
+
+                        <div class="mb-4">
+                            <h2 class="fw-bold">Reports & Analytics</h2>
+                            <p class="text-muted">
+                                Overview of Athletix platform activity and performance.
+                            </p>
+                        </div>
+
+                        <!-- User statistics -->
+                        <h5 class="fw-bold mb-3">User Overview</h5>
+
+                        <div class="row g-3 mb-4">
+                            <% [ { label: "Total Users" , value: report.users.total, icon: "bi-people" ,
+                                color: "primary" }, { label: "Managers" , value: report.users.managers,
+                                icon: "bi-person-badge" , color: "info" }, { label: "Coaches" , value:
+                                report.users.coaches, icon: "bi-person-video3" , color: "success" }, { label: "Players"
+                                , value: report.users.players, icon: "bi-person-running" , color: "warning" }
+                                ].forEach(item=> { %>
+
+                                <div class="col-xl-3 col-md-6">
+                                    <div class="card border-0 shadow-sm h-100">
+                                        <div class="card-body">
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <div>
+                                                    <p class="text-muted mb-1">
+                                                        <%= item.label %>
+                                                    </p>
+                                                    <h3 class="fw-bold mb-0">
+                                                        <%= item.value %>
+                                                    </h3>
+                                                </div>
+                                                <i class="bi <%= item.icon %> fs-2 text-<%= item.color %>"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <% }) %>
+                        </div>
+
+                        <!-- Activity statistics -->
+                        <h5 class="fw-bold mb-3">Platform Activity</h5>
+
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-3">
+                                <div class="card border-0 shadow-sm">
+                                    <div class="card-body">
+                                        <p class="text-muted mb-1">Active Users</p>
+                                        <h3 class="fw-bold text-success">
+                                            <%= report.users.active %>
+                                        </h3>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-3">
+                                <div class="card border-0 shadow-sm">
+                                    <div class="card-body">
+                                        <p class="text-muted mb-1">Pending Approvals</p>
+                                        <h3 class="fw-bold text-warning">
+                                            <%= report.users.pending %>
+                                        </h3>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-3">
+                                <div class="card border-0 shadow-sm">
+                                    <div class="card-body">
+                                        <p class="text-muted mb-1">Active Teams</p>
+                                        <h3 class="fw-bold">
+                                            <%= report.teams.active %> / <%= report.teams.total %>
+                                        </h3>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-3">
+                                <div class="card border-0 shadow-sm">
+                                    <div class="card-body">
+                                        <p class="text-muted mb-1">Tournaments</p>
+                                        <h3 class="fw-bold">
+                                            <%= report.tournaments.total %>
+                                        </h3>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Match statistics -->
+                        <h5 class="fw-bold mb-3">Match Overview</h5>
+
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-4">
+                                <div class="card border-0 shadow-sm">
+                                    <div class="card-body">
+                                        <p class="text-muted">Total Matches</p>
+                                        <h3 class="fw-bold">
+                                            <%= report.matches.total %>
+                                        </h3>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <div class="card border-0 shadow-sm">
+                                    <div class="card-body">
+                                        <p class="text-muted">Completed Matches</p>
+                                        <h3 class="fw-bold text-success">
+                                            <%= report.matches.completed %>
+                                        </h3>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <div class="card border-0 shadow-sm">
+                                    <div class="card-body">
+                                        <p class="text-muted">Live Matches</p>
+                                        <h3 class="fw-bold text-danger">
+                                            <%= report.matches.live %>
+                                        </h3>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tournament status -->
+                        <div class="row g-3 mb-4">
+                            <div class="col-lg-6">
+                                <div class="card border-0 shadow-sm h-100">
+                                    <div class="card-header bg-transparent py-3">
+                                        <h5 class="mb-0">Tournament Status</h5>
+                                    </div>
+
+                                    <div class="card-body">
+                                        <% if (report.tournaments.statuses.length) { %>
+                                            <% report.tournaments.statuses.forEach(item=> { %>
+                                                <div class="d-flex justify-content-between border-bottom py-3">
+                                                    <span>
+                                                        <%= item._id || "Unknown" %>
+                                                    </span>
+                                                    <strong>
+                                                        <%= item.count %>
+                                                    </strong>
+                                                </div>
+                                                <% }) %>
+                                                    <% } else { %>
+                                                        <p class="text-muted text-center py-4">
+                                                            No tournament data available.
+                                                        </p>
+                                                        <% } %>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-lg-6">
+                                <div class="card border-0 shadow-sm h-100">
+                                    <div class="card-header bg-transparent py-3">
+                                        <h5 class="mb-0">Match Status</h5>
+                                    </div>
+
+                                    <div class="card-body">
+                                        <% if (report.matches.statuses.length) { %>
+                                            <% report.matches.statuses.forEach(item=> { %>
+                                                <div class="d-flex justify-content-between border-bottom py-3">
+                                                    <span>
+                                                        <%= item._id || "Unknown" %>
+                                                    </span>
+                                                    <strong>
+                                                        <%= item.count %>
+                                                    </strong>
+                                                </div>
+                                                <% }) %>
+                                                    <% } else { %>
+                                                        <p class="text-muted text-center py-4">
+                                                            No match data available.
+                                                        </p>
+                                                        <% } %>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Recent registrations -->
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-header bg-transparent py-3">
+                                <h5 class="mb-0">Recently Registered Users</h5>
+                            </div>
+
+                            <div class="table-responsive">
+                                <table class="table dashboard-table align-middle mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th class="ps-4">Name</th>
+                                            <th>Email</th>
+                                            <th>Role</th>
+                                            <th>Account Status</th>
+                                            <th>Registered</th>
+                                        </tr>
+                                    </thead>
+
+                                    <tbody>
+                                        <% if (report.recentUsers.length) { %>
+                                            <% report.recentUsers.forEach(person=> { %>
+                                                <tr>
+                                                    <td class="ps-4 fw-semibold">
+                                                        <%= person.name %>
+                                                    </td>
+                                                    <td>
+                                                        <%= person.email %>
+                                                    </td>
+                                                    <td>
+                                                        <%= person.role %>
+                                                    </td>
+                                                    <td>
+                                                        <span
+                                                            class="badge <%= person.accountStatus === 'ACTIVE' ? 'bg-success' : 'bg-secondary' %>">
+                                                            <%= person.accountStatus %>
+                                                        </span>
+                                                    </td>
+                                                    <td>
+                                                        <%= new Date(person.createdAt).toLocaleDateString("en-IN") %>
+                                                    </td>
+                                                </tr>
+                                                <% }) %>
+                                                    <% } else { %>
+                                                        <tr>
+                                                            <td colspan="5" class="text-center py-4 text-muted">
+                                                                No registrations found.
+                                                            </td>
+                                                        </tr>
+                                                        <% } %>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                    </div>
+            </main>
+    </div>
+
+    <%- include("../partials/footer") %>

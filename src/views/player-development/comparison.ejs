@@ -1,0 +1,103 @@
+<%- include("../partials/head") %>
+<%- include("../partials/dashboard-sidebar") %>
+
+
+<div class="main-content">
+    <%- include("../partials/dashboard-topbar") %>
+
+    <main class="container-fluid py-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+            <div>
+                <h2 class="fw-bold mb-1">Development Comparison</h2>
+                <p class="text-muted mb-0"><%= comparison.player?.name || "Player" %></p>
+            </div>
+            <a href="/player-development/history/<%= comparison.playerId %>" class="btn btn-outline-secondary">
+                Back to History
+            </a>
+        </div>
+
+        <% const overall = comparison.overallComparison; %>
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <small class="text-muted">Previous Score</small>
+                        <h2 class="fw-bold"><%= Number(overall.previousScore).toFixed(2) %>/10</h2>
+                        <small class="text-muted">
+                            <%= new Date(comparison.previousAssessment.assessmentDate).toLocaleDateString("en-IN") %>
+                        </small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <small class="text-muted">Latest Score</small>
+                        <h2 class="fw-bold"><%= Number(overall.currentScore).toFixed(2) %>/10</h2>
+                        <small class="text-muted">
+                            <%= new Date(comparison.latestAssessment.assessmentDate).toLocaleDateString("en-IN") %>
+                        </small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <small class="text-muted">Overall Progress</small>
+                        <h2 class="fw-bold <%= overall.difference > 0 ? 'text-success' : overall.difference < 0 ? 'text-danger' : '' %>">
+                            <%= overall.difference > 0 ? "+" : "" %><%= Number(overall.difference).toFixed(2) %>
+                        </h2>
+                        <span class="badge <%= overall.trend === 'IMPROVED' ? 'bg-success' : overall.trend === 'DECLINED' ? 'bg-danger' : 'bg-secondary' %>">
+                            <%= overall.trend %>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <% const categories = [
+            ["technicalSkills", "Technical Skills"],
+            ["physicalFitness", "Physical Fitness"],
+            ["tacticalAwareness", "Tactical Awareness"],
+            ["mentalStrength", "Mental Strength"]
+        ]; %>
+
+        <% categories.forEach(category => { %>
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-transparent py-3">
+                    <h5 class="mb-0"><%= category[1] %></h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Skill</th>
+                                    <th>Previous</th>
+                                    <th>Latest</th>
+                                    <th>Change</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% Object.entries(comparison.categoryComparison[category[0]] || {}).forEach(([key, value]) => { %>
+                                    <tr>
+                                        <td><%= key.replace(/([A-Z])/g, " $1").replace(/^./, c => c.toUpperCase()) %></td>
+                                        <td><%= value.previous %>/10</td>
+                                        <td><%= value.current %>/10</td>
+                                        <td>
+                                            <span class="fw-semibold <%= value.improvement > 0 ? 'text-success' : value.improvement < 0 ? 'text-danger' : 'text-muted' %>">
+                                                <%= value.improvement > 0 ? "+" : "" %><%= value.improvement %>
+                                            </span>
+                                        </td>
+                                    </tr>
+                                <% }) %>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        <% }) %>
+    </main>
+</div>
+
+<%- include("../partials/footer") %>

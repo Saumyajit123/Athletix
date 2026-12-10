@@ -1,0 +1,331 @@
+
+<%- include("../partials/head", {
+    title: formTitle + " | Athletix",
+    page: "player-development"
+}) %>
+
+<div class="dashboard-layout">
+    <%- include("../partials/dashboard-sidebar", {
+        user,
+        activePage: "player-development",
+        csrfToken
+    }) %>
+
+    <main class="dashboard-main">
+        <%- include("../partials/dashboard-topbar", {
+            user,
+            title: formTitle
+        }) %>
+
+        <div class="dashboard-content">
+            <div class="container-fluid py-4">
+
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+                    <div>
+                        <h2 class="fw-bold mb-1"><%= formTitle %></h2>
+                        <p class="text-muted mb-0">
+                            Evaluate player development and track progress
+                        </p>
+                    </div>
+
+                    <a href="/player-development" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left me-1"></i> Back
+                    </a>
+                </div>
+
+                <% if (flashSuccess && flashSuccess.length) { %>
+                    <% flashSuccess.forEach(message => { %>
+                        <div class="alert alert-success alert-dismissible fade show">
+                            <%= message %>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    <% }) %>
+                <% } %>
+
+                <% if (flashError && flashError.length) { %>
+                    <% flashError.forEach(message => { %>
+                        <div class="alert alert-danger alert-dismissible fade show">
+                            <%= message %>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    <% }) %>
+                <% } %>
+
+                <%
+                    const a = assessment || {};
+
+                    const old = (group, key) =>
+                        a[group]?.[key] ?? "";
+
+                    const listValue = key =>
+                        Array.isArray(a[key]) ? a[key].join("\n") : (a[key] || "");
+
+                    const groups = [
+                        {
+                            key: "technicalSkills",
+                            title: "Technical Skills",
+                            fields: [
+                                ["passing", "Passing"],
+                                ["shooting", "Shooting"],
+                                ["dribbling", "Dribbling"],
+                                ["ballControl", "Ball Control"]
+                            ]
+                        },
+                        {
+                            key: "physicalFitness",
+                            title: "Physical Fitness",
+                            fields: [
+                                ["speed", "Speed"],
+                                ["stamina", "Stamina"],
+                                ["strength", "Strength"],
+                                ["agility", "Agility"]
+                            ]
+                        },
+                        {
+                            key: "tacticalAwareness",
+                            title: "Tactical Awareness",
+                            fields: [
+                                ["positioning", "Positioning"],
+                                ["decisionMaking", "Decision Making"],
+                                ["gameAwareness", "Game Awareness"]
+                            ]
+                        },
+                        {
+                            key: "mentalStrength",
+                            title: "Mental Strength",
+                            fields: [
+                                ["focus", "Focus"],
+                                ["confidence", "Confidence"],
+                                ["discipline", "Discipline"],
+                                ["teamwork", "Teamwork"]
+                            ]
+                        }
+                    ];
+                %>
+
+                <form method="POST" action="<%= formAction %>">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+                    <!-- Assessment Information -->
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-header py-3">
+                            <h5 class="mb-0">Assessment Information</h5>
+                        </div>
+
+                        <div class="card-body">
+                            <div class="row g-3">
+
+                                <div class="col-md-6">
+                                    <label class="form-label">Player *</label>
+
+                                    <select name="playerId"
+                                        class="form-select"
+                                        required
+                                        <%= a.playerId ? "disabled" : "" %>>
+
+                                        <option value="">Select player</option>
+
+                                        <% (formData.players || []).forEach(player => { %>
+                                            <option value="<%= player._id %>"
+                                                <%= String(a.playerId?._id || a.playerId || "") === String(player._id) ? "selected" : "" %>>
+                                                <%= player.name %> — <%= player.email %>
+                                            </option>
+                                        <% }) %>
+                                    </select>
+
+                                    <% if (a.playerId) { %>
+                                        <input type="hidden" name="playerId"
+                                            value="<%= a.playerId?._id || a.playerId %>">
+                                    <% } %>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label">Sport *</label>
+                                    <input type="text"
+                                        name="sport"
+                                        class="form-control"
+                                        value="<%= a.sport || '' %>"
+                                        placeholder="e.g. FOOTBALL"
+                                        required>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label class="form-label">Academy</label>
+
+                                    <select name="academyId" class="form-select">
+                                        <option value="">Not selected</option>
+
+                                        <% (formData.academies || []).forEach(item => { %>
+                                            <option value="<%= item._id %>"
+                                                <%= String(a.academyId?._id || a.academyId || "") === String(item._id) ? "selected" : "" %>>
+                                                <%= item.name %>
+                                            </option>
+                                        <% }) %>
+                                    </select>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label class="form-label">Training Program</label>
+
+                                    <select name="programId" class="form-select">
+                                        <option value="">Not selected</option>
+
+                                        <% (formData.programs || []).forEach(item => { %>
+                                            <option value="<%= item._id %>"
+                                                <%= String(a.programId?._id || a.programId || "") === String(item._id) ? "selected" : "" %>>
+                                                <%= item.name %>
+                                            </option>
+                                        <% }) %>
+                                    </select>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label class="form-label">Team</label>
+
+                                    <select name="teamId" class="form-select">
+                                        <option value="">Not selected</option>
+
+                                        <% (formData.teams || []).forEach(item => { %>
+                                            <option value="<%= item._id %>"
+                                                <%= String(a.teamId?._id || a.teamId || "") === String(item._id) ? "selected" : "" %>>
+                                                <%= item.name %>
+                                            </option>
+                                        <% }) %>
+                                    </select>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label class="form-label">Assessment Date</label>
+
+                                    <input type="date"
+                                        name="assessmentDate"
+                                        class="form-control"
+                                        value="<%= a.assessmentDate ? new Date(a.assessmentDate).toISOString().slice(0, 10) : new Date().toISOString().slice(0, 10) %>">
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Assessment Categories -->
+                    <% groups.forEach(group => { %>
+                        <div class="card border-0 shadow-sm mb-4">
+
+                            <div class="card-header py-3">
+                                <h5 class="mb-1"><%= group.title %></h5>
+                                <small class="text-muted">
+                                    Rate each area from 1 (needs improvement) to 10 (excellent).
+                                </small>
+                            </div>
+
+                            <div class="card-body">
+                                <div class="row g-3">
+
+                                    <% group.fields.forEach(field => { %>
+                                        <div class="col-sm-6 col-lg-3">
+
+                                            <label class="form-label">
+                                                <%= field[1] %> *
+                                            </label>
+
+                                            <select
+                                                name="<%= group.key %>[<%= field[0] %>]"
+                                                class="form-select"
+                                                required>
+
+                                                <option value="">Choose score</option>
+
+                                                <% for (let score = 1; score <= 10; score++) { %>
+                                                    <option value="<%= score %>"
+                                                        <%= Number(old(group.key, field[0])) === score ? "selected" : "" %>>
+                                                        <%= score %> / 10
+                                                    </option>
+                                                <% } %>
+
+                                            </select>
+                                        </div>
+                                    <% }) %>
+
+                                </div>
+                            </div>
+                        </div>
+                    <% }) %>
+
+                    <!-- Development Plan -->
+                    <div class="card border-0 shadow-sm mb-4">
+
+                        <div class="card-header py-3">
+                            <h5 class="mb-0">Development Plan</h5>
+                        </div>
+
+                        <div class="card-body">
+                            <div class="row g-3">
+
+                                <div class="col-md-6">
+                                    <label class="form-label">Strengths</label>
+                                    <textarea name="strengths"
+                                        rows="4"
+                                        class="form-control"
+                                        placeholder="Enter one item per line"><%= listValue("strengths") %></textarea>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label">Weaknesses</label>
+                                    <textarea name="weaknesses"
+                                        rows="4"
+                                        class="form-control"
+                                        placeholder="Enter one item per line"><%= listValue("weaknesses") %></textarea>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label">Development Goals</label>
+                                    <textarea name="developmentGoals"
+                                        rows="4"
+                                        class="form-control"
+                                        placeholder="Enter one goal per line"><%= listValue("developmentGoals") %></textarea>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label">Recommendations</label>
+                                    <textarea name="recommendations"
+                                        rows="4"
+                                        class="form-control"
+                                        placeholder="Enter one recommendation per line"><%= listValue("recommendations") %></textarea>
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label">Coach Remarks</label>
+                                    <textarea name="coachRemarks"
+                                        rows="4"
+                                        maxlength="2000"
+                                        class="form-control"
+                                        placeholder="Additional assessment notes"><%= a.coachRemarks || "" %></textarea>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Form Actions -->
+                    <div class="d-flex justify-content-end gap-2 mb-4">
+
+                        <a href="/player-development"
+                            class="btn btn-outline-secondary">
+                            Cancel
+                        </a>
+
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle me-1"></i>
+                            <%= assessment ? "Update Assessment" : "Save Assessment" %>
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+    </main>
+</div>
+
+<%- include("../partials/footer") %>

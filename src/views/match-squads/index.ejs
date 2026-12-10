@@ -1,0 +1,159 @@
+
+<%- include("../partials/head", { title, page }) %>
+<%- include("../partials/dashboard-sidebar", { user, activePage, csrfToken }) %>
+
+<div class="dashboard-layout">
+    <main class="dashboard-main">
+        <%- include("../partials/dashboard-topbar", { user, title }) %>
+
+        <div class="dashboard-content">
+            <div class="container-fluid py-4">
+
+                <% if (success && success.length) { %>
+                    <div class="alert alert-success alert-dismissible fade show">
+                        <%= success[0] %>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                <% } %>
+
+                <% if (error && error.length) { %>
+                    <div class="alert alert-danger alert-dismissible fade show">
+                        <%= error[0] %>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                <% } %>
+
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+                    <div>
+                        <h2 class="fw-bold mb-1">Match Squads</h2>
+                        <p class="text-muted mb-0">Select eligible players and manage match squads.</p>
+                    </div>
+                    <a href="/match-squads/create" class="btn btn-primary">
+                        <i class="bi bi-plus-lg me-1"></i> Create Squad
+                    </a>
+                </div>
+
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-body">
+                        <form method="GET" action="/match-squads" class="row g-3">
+                            <div class="col-md-4">
+                                <label class="form-label">Match</label>
+                                <select name="matchId" class="form-select">
+                                    <option value="">All Matches</option>
+                                    <% matches.forEach(match => { %>
+                                        <option value="<%= match._id %>" <%= String(filters.matchId || "") === String(match._id) ? "selected" : "" %>>
+                                            <%= match.name %>
+                                        </option>
+                                    <% }) %>
+                                </select>
+                            </div>
+
+                            <div class="col-md-3">
+                                <label class="form-label">Team</label>
+                                <select name="teamId" class="form-select">
+                                    <option value="">All Teams</option>
+                                    <% teams.forEach(team => { %>
+                                        <option value="<%= team._id %>" <%= String(filters.teamId || "") === String(team._id) ? "selected" : "" %>>
+                                            <%= team.name %>
+                                        </option>
+                                    <% }) %>
+                                </select>
+                            </div>
+
+                            <div class="col-md-3">
+                                <label class="form-label">Squad Status</label>
+                                <select name="squadStatus" class="form-select">
+                                    <option value="">All Statuses</option>
+                                    <% ["DRAFT", "SUBMITTED", "LOCKED"].forEach(status => { %>
+                                        <option value="<%= status %>" <%= filters.squadStatus === status ? "selected" : "" %>>
+                                            <%= status %>
+                                        </option>
+                                    <% }) %>
+                                </select>
+                            </div>
+
+                            <div class="col-md-2 d-flex align-items-end gap-2">
+                                <button class="btn btn-primary w-100" type="submit">Filter</button>
+                                <a href="/match-squads" class="btn btn-outline-secondary">Reset</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-transparent py-3">
+                        <h5 class="mb-0 fw-bold">Squad Records</h5>
+                    </div>
+
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table dashboard-table align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Match</th>
+                                        <th>Team</th>
+                                        <th>Sport</th>
+                                        <th>Players</th>
+                                        <th>Status</th>
+                                        <th>Match Date</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <% if (squads && squads.length) { %>
+                                        <% squads.forEach(squad => { %>
+                                            <tr>
+                                                <td>
+                                                    <strong><%= squad.match?.name || "Match" %></strong>
+                                                </td>
+                                                <td><%= squad.team?.name || "Team" %></td>
+                                                <td><%= squad.sport %></td>
+                                                <td><%= squad.players?.length || 0 %></td>
+                                                <td>
+                                                    <span class="badge <%= squad.squadStatus === 'LOCKED' ? 'bg-success' : squad.squadStatus === 'SUBMITTED' ? 'bg-info' : 'bg-warning text-dark' %>">
+                                                        <%= squad.squadStatus %>
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    <%= squad.match?.scheduledAt ? new Date(squad.match.scheduledAt).toLocaleDateString("en-IN") : "—" %>
+                                                </td>
+                                                <td>
+                                                    <a href="/match-squads/<%= squad._id %>" class="btn btn-sm btn-outline-primary">
+                                                        View
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                        <% }) %>
+                                    <% } else { %>
+                                        <tr>
+                                            <td colspan="7" class="text-center py-5 text-muted">
+                                                No match squads found.
+                                            </td>
+                                        </tr>
+                                    <% } %>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <% if (pagination && pagination.totalPages > 1) { %>
+                    <nav class="mt-4">
+                        <ul class="pagination justify-content-center">
+                            <% for (let p = 1; p <= pagination.totalPages; p++) { %>
+                                <li class="page-item <%= p === pagination.page ? 'active' : '' %>">
+                                    <a class="page-link"
+                                       href="?page=<%= p %>&limit=<%= pagination.limit %>&matchId=<%= filters.matchId || '' %>&teamId=<%= filters.teamId || '' %>&squadStatus=<%= filters.squadStatus || '' %>">
+                                        <%= p %>
+                                    </a>
+                                </li>
+                            <% } %>
+                        </ul>
+                    </nav>
+                <% } %>
+
+            </div>
+        </div>
+        <%- include("../partials/footer") %>
+    </main>
+</div>

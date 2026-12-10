@@ -1,0 +1,242 @@
+
+<%- include("../../partials/head", {
+    title: "Training Attendance",
+    page: "training-attendance"
+}) %>
+
+<div class="dashboard-layout">
+    <%- include("../../partials/dashboard-sidebar", {
+        user,
+        activePage: "training-attendance",
+        csrfToken
+    }) %>
+
+    <main class="dashboard-main">
+        <%- include("../../partials/dashboard-topbar", {
+            user,
+            title: "Training Attendance"
+        }) %>
+
+        <div class="dashboard-content">
+            <div class="container-fluid py-4">
+
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+                    <div>
+                        <h2 class="fw-bold mb-1">Training Attendance</h2>
+                        <p class="text-muted mb-0">
+                            Monitor and manage player attendance.
+                        </p>
+                    </div>
+
+                    <% if (["ADMIN", "MANAGER", "COACH"].includes(user.role)) { %>
+                        <a href="/training/attendance/sessions" class="btn btn-primary">
+                            <i class="bi bi-plus-lg me-1"></i>
+                            Mark Attendance
+                        </a>
+                    <% } %>
+                </div>
+
+                <% if (success === "saved") { %>
+                    <div class="alert alert-success">
+                        Attendance saved successfully.
+                    </div>
+                <% } %>
+
+                <%
+                    const rows = Array.isArray(records) ? records : [];
+                    const currentFilters = filters || {};
+                    const pageInfo = pagination || {
+                        page: 1, limit: 10, totalPages: 1, total: 0
+                    };
+
+                    const statusClass = (status) => {
+                        const map = {
+                            PRESENT: "bg-success",
+                            LATE: "bg-warning text-dark",
+                            ABSENT: "bg-danger",
+                            EXCUSED: "bg-info text-dark"
+                        };
+                        return map[status] || "bg-secondary";
+                    };
+
+                    const formatDate = (date) => {
+                        if (!date) return "—";
+                        return new Date(date).toLocaleDateString("en-IN", {
+                            day: "2-digit",
+                            month: "short",
+                            year: "numeric"
+                        });
+                    };
+                %>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-body">
+                                <p class="text-muted mb-1">Total Records</p>
+                                <h3 class="fw-bold mb-0"><%= pageInfo.total %></h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-body">
+                                <p class="text-muted mb-1">Records on This Page</p>
+                                <h3 class="fw-bold mb-0"><%= rows.length %></h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-body">
+                                <p class="text-muted mb-1">Current Page</p>
+                                <h3 class="fw-bold mb-0">
+                                    <%= pageInfo.page %> / <%= pageInfo.totalPages || 1 %>
+                                </h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-body">
+                        <form method="GET" action="/training/attendance">
+                            <div class="row g-3 align-items-end">
+                                <div class="col-md-3">
+                                    <label class="form-label">Status</label>
+                                    <select name="status" class="form-select">
+                                        <option value="">All Statuses</option>
+                                        <% ["PRESENT", "ABSENT", "LATE", "EXCUSED"].forEach(status => { %>
+                                            <option value="<%= status %>"
+                                                <%= currentFilters.status === status ? "selected" : "" %>>
+                                                <%= status %>
+                                            </option>
+                                        <% }) %>
+                                    </select>
+                                </div>
+
+                                <div class="col-md-3">
+                                    <label class="form-label">From Date</label>
+                                    <input type="date" name="fromDate"
+                                        class="form-control"
+                                        value="<%= currentFilters.fromDate || '' %>">
+                                </div>
+
+                                <div class="col-md-3">
+                                    <label class="form-label">To Date</label>
+                                    <input type="date" name="toDate"
+                                        class="form-control"
+                                        value="<%= currentFilters.toDate || '' %>">
+                                </div>
+
+                                <div class="col-md-3 d-flex gap-2">
+                                    <button class="btn btn-primary flex-fill" type="submit">
+                                        <i class="bi bi-filter me-1"></i> Filter
+                                    </button>
+                                    <a href="/training/attendance"
+                                        class="btn btn-outline-secondary">Reset</a>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-transparent py-3">
+                        <h5 class="fw-bold mb-0">Attendance Records</h5>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="ps-4">Player</th>
+                                    <th>Session</th>
+                                    <th>Program</th>
+                                    <th>Session Date</th>
+                                    <th>Coach</th>
+                                    <th>Status</th>
+                                    <th class="text-end pe-4">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% if (rows.length) { %>
+                                    <% rows.forEach(record => { %>
+                                        <tr>
+                                            <td class="ps-4">
+                                                <div class="fw-semibold">
+                                                    <%= record.playerId?.name || "Player" %>
+                                                </div>
+                                                <small class="text-muted">
+                                                    <%= record.playerId?.email || "" %>
+                                                </small>
+                                            </td>
+                                            <td>
+                                                <%= record.sessionId?.sessionTitle || "Session" %>
+                                            </td>
+                                            <td>
+                                                <%= record.programId?.name || "—" %>
+                                            </td>
+                                            <td>
+                                                <%= formatDate(record.sessionId?.sessionDate) %>
+                                            </td>
+                                            <td>
+                                                <%= record.coachId?.name || "—" %>
+                                            </td>
+                                            <td>
+                                                <span class="badge <%= statusClass(record.status) %>">
+                                                    <%= record.status %>
+                                                </span>
+                                            </td>
+                                            <td class="text-end pe-4">
+                                                <a href="/training/attendance/player/<%= record.playerId?._id %>"
+                                                    class="btn btn-sm btn-outline-primary"
+                                                    title="Player History">
+                                                    <i class="bi bi-person-lines-fill"></i>
+                                                </a>
+                                                <a href="/training/attendance/session/<%= record.sessionId?._id %>"
+                                                    class="btn btn-sm btn-outline-secondary"
+                                                    title="Session Report">
+                                                    <i class="bi bi-eye"></i>
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    <% }) %>
+                                <% } else { %>
+                                    <tr>
+                                        <td colspan="7" class="text-center py-5">
+                                            <i class="bi bi-calendar-x fs-1 text-muted"></i>
+                                            <h5 class="mt-3">No Attendance Records Found</h5>
+                                            <p class="text-muted mb-0">
+                                                Attendance records will appear here after they are marked.
+                                            </p>
+                                        </td>
+                                    </tr>
+                                <% } %>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <% if (pageInfo.totalPages > 1) { %>
+                        <div class="card-footer bg-transparent">
+                            <nav>
+                                <ul class="pagination justify-content-center mb-0">
+                                    <% for (let p = 1; p <= pageInfo.totalPages; p++) { %>
+                                        <li class="page-item <%= p === pageInfo.page ? 'active' : '' %>">
+                                            <a class="page-link"
+                                                href="?page=<%= p %>&limit=<%= pageInfo.limit %>&status=<%= encodeURIComponent(currentFilters.status || '') %>&fromDate=<%= encodeURIComponent(currentFilters.fromDate || '') %>&toDate=<%= encodeURIComponent(currentFilters.toDate || '') %>">
+                                                <%= p %>
+                                            </a>
+                                        </li>
+                                    <% } %>
+                                </ul>
+                            </nav>
+                        </div>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<%- include("../../partials/footer") %>

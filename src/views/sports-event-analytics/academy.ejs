@@ -1,0 +1,103 @@
+
+<%- include("../partials/head", { title, page: activePage }) %>
+<%- include("../partials/dashboard-sidebar", { user, activePage, csrfToken }) %>
+
+<div class="dashboard-layout">
+    <main class="dashboard-main">
+        <%- include("../partials/dashboard-topbar", { user, title }) %>
+
+        <section class="dashboard-content">
+            <div class="container-fluid py-4">
+
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+                    <div>
+                        <h3 class="fw-bold mb-1"><%= academy.name %></h3>
+                        <p class="text-muted mb-0">Academy sports event analytics</p>
+                    </div>
+                    <a href="/sports-event-analytics" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left me-1"></i> Back to Analytics
+                    </a>
+                </div>
+
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-body">
+                        <form method="GET"
+                            action="/sports-event-analytics/academy/<%= academy._id %>"
+                            class="row g-3 align-items-end">
+
+                            <div class="col-md-4">
+                                <label class="form-label">From Date</label>
+                                <input type="date" name="fromDate" class="form-control"
+                                    value="<%= filters.fromDate || '' %>">
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label">To Date</label>
+                                <input type="date" name="toDate" class="form-control"
+                                    value="<%= filters.toDate || '' %>">
+                            </div>
+
+                            <div class="col-md-4 d-flex gap-2">
+                                <button type="submit" class="btn btn-primary">Apply</button>
+                                <a href="/sports-event-analytics/academy/<%= academy._id %>"
+                                    class="btn btn-outline-secondary">Reset</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-body">
+                                <p class="text-muted mb-1">Total Events</p>
+                                <h2 class="fw-bold"><%= analytics.totalEvents %></h2>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-body">
+                                <p class="text-muted mb-1">Completed Events</p>
+                                <h2 class="fw-bold"><%= analytics.completedEvents %></h2>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-body">
+                                <p class="text-muted mb-1">Upcoming Events</p>
+                                <h2 class="fw-bold"><%= analytics.upcomingEvents %></h2>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-body">
+                                <p class="text-muted mb-1">Total Registrations</p>
+                                <h2 class="fw-bold"><%= analytics.totalRegistrations %></h2>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-body">
+                                <p class="text-muted mb-1">Estimated Revenue</p>
+                                <h2 class="fw-bold text-success">
+                                    ₹<%= Number(analytics.estimatedRevenue || 0).toLocaleString("en-IN") %>
+                                </h2>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <%- include("../partials/footer") %>
+    </main>
+</div>

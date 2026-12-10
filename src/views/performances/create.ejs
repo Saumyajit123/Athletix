@@ -1,0 +1,240 @@
+<%- include("../partials/head", { title, page }) %>
+
+    <div class="dashboard-layout">
+        <%- include("../partials/dashboard-sidebar", { user, activePage }) %>
+
+            <main class="dashboard-main">
+                <%- include("../partials/dashboard-topbar", { user, title: "Record Performance" }) %>
+
+                    <div class="container-fluid py-4">
+                        <div class="mb-4">
+                            <a href="/performances" class="text-decoration-none">
+                                <i class="bi bi-arrow-left me-1"></i>Back to Performance
+                            </a>
+                            <h3 class="fw-bold mt-3 mb-1">Record Player Performance</h3>
+                            <p class="text-muted">Only completed matches for your active teams are available.</p>
+                        </div>
+
+                        <% if (errors?.length) { %>
+                            <div class="alert alert-danger">
+                                <% errors.forEach(error=> { %>
+                                    <div>
+                                        <%= error %>
+                                    </div>
+                                    <% }) %>
+                            </div>
+                            <% } %>
+
+                                <form action="/performances" method="POST" class="card border-0 shadow-sm">
+                                    <div class="card-body p-4">
+                                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+                                        <div class="row g-3">
+                                            <div class="col-md-6">
+                                                <label class="form-label">Team *</label>
+                                                <select name="teamId" id="teamSelect" class="form-select" required>
+                                                    <option value="">Select team</option>
+                                                    <% formData.teams.forEach(team=> { %>
+                                                        <option value="<%= team._id %>" data-sport="<%= team.sport %>"
+                                                            data-players="<%= (team.players || []).map(id => id.toString()).join(',') %>"
+                                                            <%=formValues.teamId===team._id.toString() ? "selected" : ""
+                                                            %>>
+                                                            <%= team.name %> — <%= team.sport %>
+                                                        </option>
+                                                        <% }) %>
+                                                </select>
+                                            </div>
+
+                                            <div class="col-md-6">
+                                                <label class="form-label">Completed Match *</label>
+                                                <select name="matchId" id="matchSelect" class="form-select" required>
+                                                    <option value="">Select match</option>
+                                                    <% formData.matches.forEach(match=> { %>
+                                                        <option value="<%= match._id %>"
+                                                            data-team-a="<%= match.teamAId %>"
+                                                            data-team-b="<%= match.teamBId %>"
+                                                            <%=formValues.matchId===match._id.toString() ? "selected"
+                                                            : "" %>>
+                                                            <%= match.name %> — <%= match.teamA?.name || "Team A" %>
+                                                                    vs <%= match.teamB?.name || "Team B" %>
+                                                                        (<%= match.scheduledAt ? new
+                                                                            Date(match.scheduledAt).toLocaleDateString("en-IN")
+                                                                            : "" %>)
+                                                        </option>
+                                                        <% }) %>
+                                                </select>
+                                            </div>
+
+                                            <div class="col-md-6">
+                                                <label class="form-label">Player *</label>
+                                                <select name="playerId" id="playerSelect" class="form-select" required>
+                                                    <option value="">Select player</option>
+                                                    <% formData.players.forEach(player=> { %>
+                                                        <option value="<%= player._id %>"
+                                                            data-sports="<%= (player.sports || []).join(',') %>"
+                                                            <%=formValues.playerId===player._id.toString() ? "selected"
+                                                            : "" %>>
+                                                            <%= player.name %> — <%= player.email %>
+                                                        </option>
+                                                        <% }) %>
+                                                </select>
+                                            </div>
+
+                                            <div class="col-md-6">
+                                                <label class="form-label">Sport</label>
+                                                <input type="text" id="sportDisplay" class="form-control" readonly>
+                                            </div>
+                                        </div>
+
+                                        <hr class="my-4">
+
+                                        <h5 class="fw-bold mb-3">Match Statistics</h5>
+                                        <p class="text-muted small">Enter the statistics relevant to the selected sport.
+                                            Leave unused fields empty.</p>
+
+                                        <div class="row g-3" id="statsFields">
+                                            <div class="col-12 text-muted">Select a team to load sport-specific
+                                                statistics.</div>
+                                        </div>
+
+                                        <hr class="my-4">
+
+                                        <div class="row g-3">
+                                            <div class="col-md-4">
+                                                <label class="form-label">Rating (0–10)</label>
+                                                <input type="number" name="rating" class="form-control" min="0" max="10"
+                                                    step="0.1" value="<%= formValues.rating ?? '' %>">
+                                            </div>
+
+                                            <div class="col-md-8">
+                                                <label class="form-label">Coach Remarks</label>
+                                                <textarea name="remarks" class="form-control" rows="3"
+                                                    maxlength="1000"><%= formValues.remarks || "" %></textarea>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div
+                                        class="card-footer bg-transparent border-0 p-4 d-flex justify-content-end gap-2">
+                                        <a href="/performances" class="btn btn-light">Cancel</a>
+                                        <button type="submit" class="btn btn-primary">
+                                            <i class="bi bi-check-circle me-1"></i>Save Performance
+                                        </button>
+                                    </div>
+                                </form>
+                    </div>
+            </main>
+    </div>
+
+    <script>
+        (() => {
+            const teamSelect = document.getElementById("teamSelect");
+            const matchSelect = document.getElementById("matchSelect");
+            const playerSelect = document.getElementById("playerSelect");
+            const sportDisplay = document.getElementById("sportDisplay");
+            const statsFields = document.getElementById("statsFields");
+
+            const statsMap = {
+                FOOTBALL: ["goals", "assists", "shots", "shotsOnTarget", "tackles", "interceptions", "passes", "keyPasses", "saves", "yellowCards", "redCards", "minutesPlayed"],
+                CRICKET: ["runs", "ballsFaced", "fours", "sixes", "wickets", "oversBowled", "runsConceded", "maidens", "catches", "stumpings"],
+                BASKETBALL: ["points", "rebounds", "assists", "steals", "blocks", "turnovers", "minutesPlayed"],
+                BADMINTON: ["pointsWon", "smashes", "aces", "netPoints", "unforcedErrors"],
+                TENNIS: ["aces", "doubleFaults", "winners", "unforcedErrors", "breakPointsWon"],
+                SWIMMING: ["distanceMeters", "durationSeconds", "laps", "personalBest"],
+                "RELAY RACE": ["distanceMeters", "durationSeconds", "splitTimeSeconds", "batonExchangeFaults"]
+            };
+
+            const labels = {
+                shotsOnTarget: "Shots on Target",
+                keyPasses: "Key Passes",
+                yellowCards: "Yellow Cards",
+                redCards: "Red Cards",
+                minutesPlayed: "Minutes Played",
+                ballsFaced: "Balls Faced",
+                runsConceded: "Runs Conceded",
+                pointsWon: "Points Won",
+                netPoints: "Net Points",
+                unforcedErrors: "Unforced Errors",
+                doubleFaults: "Double Faults",
+                breakPointsWon: "Break Points Won",
+                distanceMeters: "Distance (meters)",
+                durationSeconds: "Duration (seconds)",
+                personalBest: "Personal Best",
+                splitTimeSeconds: "Split Time (seconds)",
+                batonExchangeFaults: "Baton Exchange Faults"
+            };
+
+            function addStatField(key, previousValue = "") {
+                const isBoolean = key === "personalBest";
+                const wrapper = document.createElement("div");
+                wrapper.className = "col-md-4";
+
+                const label = document.createElement("label");
+                label.className = "form-label";
+                label.textContent = labels[key] || key.replace(/([A-Z])/g, " $1").replace(/^./, s => s.toUpperCase());
+
+                const input = document.createElement("input");
+                input.className = "form-control";
+                input.name = `stats[${key}]`;
+                input.required = false;
+
+                if (isBoolean) {
+                    input.type = "checkbox";
+                    input.value = "true";
+                    input.checked = previousValue === true || previousValue === "true";
+                } else {
+                    input.type = "number";
+                    input.min = "0";
+                    input.step = key === "oversBowled" || key.toLowerCase().includes("seconds") ||
+                        key === "distanceMeters" || key === "minutesPlayed" ? "0.1" : "1";
+                    input.value = previousValue ?? "";
+                }
+
+                wrapper.append(label, input);
+                statsFields.appendChild(wrapper);
+            }
+
+            function updateOptions() {
+                const selectedTeam = teamSelect.options[teamSelect.selectedIndex];
+                const sport = selectedTeam?.dataset.sport || "";
+                const teamPlayers = (selectedTeam?.dataset.players || "").split(",").filter(Boolean);
+
+                sportDisplay.value = sport;
+
+                Array.from(playerSelect.options).forEach((option, index) => {
+                    if (index === 0) return;
+                    const playerSports = (option.dataset.sports || "").split(",");
+                    option.hidden = !teamPlayers.includes(option.value) || !playerSports.includes(sport);
+                });
+
+                if (playerSelect.selectedOptions[0]?.hidden) {
+                    playerSelect.value = "";
+                }
+
+                Array.from(matchSelect.options).forEach((option, index) => {
+                    if (index === 0) return;
+                    option.hidden = !(
+                        option.dataset.teamA === teamSelect.value ||
+                        option.dataset.teamB === teamSelect.value
+                    );
+                });
+
+                if (matchSelect.selectedOptions[0]?.hidden) {
+                    matchSelect.value = "";
+                }
+
+                statsFields.innerHTML = "";
+
+                (statsMap[sport] || []).forEach(key => addStatField(key));
+
+                if (!statsMap[sport]) {
+                    statsFields.textContent = "Select a valid team to load statistics.";
+                }
+            }
+
+            teamSelect.addEventListener("change", updateOptions);
+            updateOptions();
+        })();
+    </script>
+
+    <%- include("../partials/footer") %>

@@ -1,0 +1,354 @@
+
+<%- include("../partials/head", { title, page: activePage }) %>
+<%- include("../partials/dashboard-sidebar", { user, activePage, csrfToken }) %>
+
+<div class="dashboard-layout">
+    <main class="dashboard-main">
+        <%- include("../partials/dashboard-topbar", { user, title }) %>
+
+        <section class="dashboard-content">
+            <div class="container-fluid py-4">
+
+                <% if (successMessages && successMessages.length) { %>
+                    <% successMessages.forEach(message => { %>
+                        <div class="alert alert-success alert-dismissible fade show">
+                            <%= message %>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    <% }) %>
+                <% } %>
+
+                <% if (errorMessages && errorMessages.length) { %>
+                    <% errorMessages.forEach(message => { %>
+                        <div class="alert alert-danger alert-dismissible fade show">
+                            <%= message %>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    <% }) %>
+                <% } %>
+
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+                    <div>
+                        <h3 class="fw-bold mb-1">Sports Event Analytics</h3>
+                        <p class="text-muted mb-0">Monitor events, registrations and revenue.</p>
+                    </div>
+                </div>
+
+                <!-- Filters -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-body">
+                        <form method="GET" action="/sports-event-analytics"
+                            class="row g-3 align-items-end">
+
+                            <div class="col-md-3">
+                                <label class="form-label">From Date</label>
+                                <input type="date" name="fromDate"
+                                    class="form-control"
+                                    value="<%= filters.fromDate || '' %>">
+                            </div>
+
+                            <div class="col-md-3">
+                                <label class="form-label">To Date</label>
+                                <input type="date" name="toDate"
+                                    class="form-control"
+                                    value="<%= filters.toDate || '' %>">
+                            </div>
+
+                            <div class="col-md-3">
+                                <label class="form-label">Academy</label>
+                                <select name="academyId" class="form-select">
+                                    <option value="">All Academies</option>
+                                    <% (academies || []).forEach(academy => { %>
+                                        <option value="<%= academy._id %>"
+                                            <%= String(filters.academyId || '') === String(academy._id) ? 'selected' : '' %>>
+                                            <%= academy.name %>
+                                        </option>
+                                    <% }) %>
+                                </select>
+                            </div>
+
+                            <div class="col-md-3 d-flex gap-2">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-filter me-1"></i> Apply
+                                </button>
+                                <a href="/sports-event-analytics"
+                                    class="btn btn-outline-secondary">Reset</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Event Statistics -->
+                <h5 class="fw-bold mb-3">Event Overview</h5>
+
+                <div class="row g-3 mb-4">
+                    <% const eventCards = [
+                        ["Total Events", overview.events.totalEvents, "bi-calendar-event"],
+                        ["Pending", overview.events.pendingEvents, "bi-hourglass-split"],
+                        ["Upcoming", overview.events.upcomingEvents, "bi-calendar-check"],
+                        ["Ongoing", overview.events.ongoingEvents, "bi-play-circle"],
+                        ["Completed", overview.events.completedEvents, "bi-check-circle"],
+                        ["Approved", overview.events.approvedEvents, "bi-patch-check"]
+                    ]; %>
+
+                    <% eventCards.forEach(item => { %>
+                        <div class="col-sm-6 col-xl-2">
+                            <div class="card border-0 shadow-sm h-100">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <p class="text-muted small mb-1"><%= item[0] %></p>
+                                            <h3 class="fw-bold mb-0"><%= item[1] || 0 %></h3>
+                                        </div>
+                                        <i class="bi <%= item[2] %> fs-2 text-primary"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    <% }) %>
+                </div>
+
+                <!-- Registration Statistics -->
+                <h5 class="fw-bold mb-3">Registration Overview</h5>
+
+                <div class="row g-3 mb-4">
+                    <% const registrationCards = [
+                        ["Total Registrations", registrations.totalRegistrations],
+                        ["Approved", registrations.approvedRegistrations],
+                        ["Pending", registrations.pendingRegistrations],
+                        ["Rejected", registrations.rejectedRegistrations],
+                        ["Waitlisted", registrations.waitlistedRegistrations],
+                        ["Cancelled", registrations.cancelledRegistrations]
+                    ]; %>
+
+                    <% registrationCards.forEach(item => { %>
+                        <div class="col-sm-6 col-xl-2">
+                            <div class="card border-0 shadow-sm h-100">
+                                <div class="card-body">
+                                    <p class="text-muted small mb-1"><%= item[0] %></p>
+                                    <h3 class="fw-bold mb-0"><%= item[1] || 0 %></h3>
+                                </div>
+                            </div>
+                        </div>
+                    <% }) %>
+                </div>
+
+                <!-- Revenue -->
+                <h5 class="fw-bold mb-3">Revenue Overview</h5>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-body">
+                                <p class="text-muted mb-1">Estimated Revenue</p>
+                                <h3 class="fw-bold mb-0">
+                                    ₹<%= Number(revenue.estimatedRevenue || 0).toLocaleString("en-IN") %>
+                                </h3>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-body">
+                                <p class="text-muted mb-1">Total Participants</p>
+                                <h3 class="fw-bold mb-0"><%= revenue.totalParticipants || 0 %></h3>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-body">
+                                <p class="text-muted mb-1">Average Registration Fee</p>
+                                <h3 class="fw-bold mb-0">
+                                    ₹<%= Number(revenue.averageFee || 0).toLocaleString("en-IN") %>
+                                </h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sport Analytics -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-white py-3">
+                        <h5 class="fw-bold mb-0">Sport-wise Analytics</h5>
+                    </div>
+                    <div class="card-body table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Sport</th>
+                                    <th>Total Events</th>
+                                    <th>Upcoming</th>
+                                    <th>Ongoing</th>
+                                    <th>Completed</th>
+                                    <th>Participants</th>
+                                    <th>Capacity</th>
+                                    <th>Utilization</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% if (sports && sports.length) { %>
+                                    <% sports.forEach(item => { %>
+                                        <tr>
+                                            <td><strong><%= item.sport %></strong></td>
+                                            <td><%= item.totalEvents %></td>
+                                            <td><%= item.upcomingEvents %></td>
+                                            <td><%= item.ongoingEvents %></td>
+                                            <td><%= item.completedEvents %></td>
+                                            <td><%= item.totalParticipants %></td>
+                                            <td><%= item.totalCapacity %></td>
+                                            <td><%= Number(item.capacityUtilization || 0).toFixed(1) %>%</td>
+                                        </tr>
+                                    <% }) %>
+                                <% } else { %>
+                                    <tr><td colspan="8" class="text-center text-muted py-4">No sport analytics available.</td></tr>
+                                <% } %>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Event Type Analytics -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-white py-3">
+                        <h5 class="fw-bold mb-0">Event Type Analytics</h5>
+                    </div>
+                    <div class="card-body table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Event Type</th>
+                                    <th>Total Events</th>
+                                    <th>Participants</th>
+                                    <th>Capacity</th>
+                                    <th>Estimated Revenue</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% if (eventTypes && eventTypes.length) { %>
+                                    <% eventTypes.forEach(item => { %>
+                                        <tr>
+                                            <td><%= item.eventType.replace(/_/g, " ") %></td>
+                                            <td><%= item.totalEvents %></td>
+                                            <td><%= item.totalParticipants %></td>
+                                            <td><%= item.totalCapacity %></td>
+                                            <td>₹<%= Number(item.totalRevenue || 0).toLocaleString("en-IN") %></td>
+                                        </tr>
+                                    <% }) %>
+                                <% } else { %>
+                                    <tr><td colspan="5" class="text-center text-muted py-4">No event type data available.</td></tr>
+                                <% } %>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Popular Events -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-white py-3">
+                        <h5 class="fw-bold mb-0">Popular Events</h5>
+                    </div>
+                    <div class="card-body table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Event</th>
+                                    <th>Sport</th>
+                                    <th>Type</th>
+                                    <th>Date</th>
+                                    <th>Participants</th>
+                                    <th>Capacity</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% if (popularEvents && popularEvents.length) { %>
+                                    <% popularEvents.forEach(event => { %>
+                                        <tr>
+                                            <td><strong><%= event.name %></strong></td>
+                                            <td><%= event.sport %></td>
+                                            <td><%= event.eventType.replace(/_/g, " ") %></td>
+                                            <td><%= new Date(event.startDate).toLocaleDateString("en-IN") %></td>
+                                            <td><%= event.totalParticipants || 0 %></td>
+                                            <td><%= event.maxParticipants || 0 %></td>
+                                            <td>
+                                                <a href="/sports-event-analytics/event/<%= event._id %>"
+                                                    class="btn btn-sm btn-outline-primary">
+                                                    Analytics
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    <% }) %>
+                                <% } else { %>
+                                    <tr><td colspan="7" class="text-center text-muted py-4">No events found.</td></tr>
+                                <% } %>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Registration Trends -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-white py-3">
+                        <h5 class="fw-bold mb-0">Registration Trends</h5>
+                    </div>
+                    <div class="card-body table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Total Registrations</th>
+                                    <th>Approved</th>
+                                    <th>Pending</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% if (trends && trends.length) { %>
+                                    <% trends.forEach(item => { %>
+                                        <tr>
+                                            <td><%= item._id.day %>/<%= item._id.month %>/<%= item._id.year %></td>
+                                            <td><%= item.totalRegistrations %></td>
+                                            <td><%= item.approved %></td>
+                                            <td><%= item.pending %></td>
+                                        </tr>
+                                    <% }) %>
+                                <% } else { %>
+                                    <tr><td colspan="4" class="text-center text-muted py-4">No registration trends available.</td></tr>
+                                <% } %>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Academy Analytics Links -->
+                <% if (academies && academies.length) { %>
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-header bg-white py-3">
+                            <h5 class="fw-bold mb-0">Academy Analytics</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <% academies.forEach(academy => { %>
+                                    <div class="col-md-6 col-xl-4">
+                                        <div class="border rounded p-3 d-flex justify-content-between align-items-center">
+                                            <strong><%= academy.name %></strong>
+                                            <a href="/sports-event-analytics/academy/<%= academy._id %>"
+                                                class="btn btn-sm btn-outline-primary">
+                                                View
+                                            </a>
+                                        </div>
+                                    </div>
+                                <% }) %>
+                            </div>
+                        </div>
+                    </div>
+                <% } %>
+
+            </div>
+        </section>
+
+        <%- include("../partials/footer") %>
+    </main>
+</div>

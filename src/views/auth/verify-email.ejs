@@ -1,0 +1,64 @@
+<%- include("../partials/head", { title, page }) %>
+    <%- include("../partials/navbar", { user: null }) %>
+
+        <main class="auth-page">
+            <div class="auth-card">
+
+                <div class="auth-icon">
+                    <i class="bi bi-envelope-check"></i>
+                </div>
+
+                <span class="section-kicker">EMAIL VERIFICATION</span>
+                <h2>Verify your email</h2>
+                <p>Enter the six-digit OTP sent to your registered email.</p>
+
+                <% if (error) { %>
+                    <div class="alert alert-danger">
+                        <%= error %>
+                    </div>
+                    <% } %>
+
+                        <% if (message) { %>
+                            <div class="alert alert-success">
+                                <%= message %>
+                            </div>
+                            <% } %>
+
+                                <form action="/verify-email" method="POST">
+                                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+                                    <div class="mb-3">
+                                        <label class="form-label">Email</label>
+                                        <input type="email" name="email" class="form-control" value="<%= email || '' %>"
+                                            required>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label">6-digit OTP</label>
+                                        <input type="text" name="otp" class="form-control otp-input" maxlength="6"
+                                            pattern="[0-9]{6}" placeholder="000000" required>
+                                    </div>
+
+                                    <button class="btn btn-primary-custom w-100" type="submit">
+                                        Verify Email
+                                    </button>
+                                </form>
+
+                                <form action="/resend-email-otp" method="POST" class="mt-3">
+                                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                    <input type="hidden" name="email" value="<%= email || '' %>">
+
+                                    <button class="btn btn-outline-dark w-100" type="submit">
+                                        Resend OTP
+                                    </button>
+                                </form>
+
+            </div>
+        </main>
+
+        <%- include("../partials/footer") %>
+            <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+            
+            </body>
+
+            </html>

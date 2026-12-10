@@ -1,0 +1,125 @@
+
+<%- include("../partials/head", { title, page }) %>
+<%- include("../partials/dashboard-sidebar", { user, activePage, csrfToken }) %>
+
+<div class="dashboard-layout">
+    <main class="dashboard-main">
+        <%- include("../partials/dashboard-topbar", { user, title }) %>
+
+        <section class="dashboard-content">
+            <div class="container-fluid py-4">
+
+                <% if (successMessages && successMessages.length) { %>
+                    <% successMessages.forEach(message => { %>
+                        <div class="alert alert-success"><%= message %></div>
+                    <% }) %>
+                <% } %>
+
+                <% if (errorMessages && errorMessages.length) { %>
+                    <% errorMessages.forEach(message => { %>
+                        <div class="alert alert-danger"><%= message %></div>
+                    <% }) %>
+                <% } %>
+
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+                    <div>
+                        <h3 class="fw-bold mb-1">Discover Players</h3>
+                        <p class="text-muted mb-0">Find eligible players for scouting assessment.</p>
+                    </div>
+                    <a href="/scouting" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left me-1"></i> Reports
+                    </a>
+                </div>
+
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-body">
+                        <form method="GET" action="/scouting/players" class="row g-3 align-items-end">
+                            <div class="col-md-5">
+                                <label class="form-label">Player Name</label>
+                                <input type="text" name="search" class="form-control"
+                                    value="<%= filters.search || '' %>" placeholder="Search player">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Sport</label>
+                                <input type="text" name="sport" class="form-control"
+                                    value="<%= filters.sport || '' %>" placeholder="e.g. FOOTBALL">
+                            </div>
+                            <div class="col-md-3 d-flex gap-2">
+                                <button type="submit" class="btn btn-primary flex-fill">Search</button>
+                                <a href="/scouting/players" class="btn btn-outline-secondary">Reset</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    <% if (players.length) { %>
+                        <% players.forEach(player => { %>
+                            <div class="col-xl-4 col-md-6">
+                                <div class="card border-0 shadow-sm h-100">
+                                    <div class="card-body">
+                                        <div class="d-flex align-items-center gap-3 mb-3">
+                                            <div class="rounded-circle bg-primary-subtle text-primary d-flex align-items-center justify-content-center"
+                                                style="width:52px;height:52px;">
+                                                <i class="bi bi-person-fill fs-4"></i>
+                                            </div>
+                                            <div>
+                                                <h5 class="fw-bold mb-1"><%= player.name %></h5>
+                                                <small class="text-muted"><%= player.email || "No email available" %></small>
+                                            </div>
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <small class="text-muted d-block mb-2">Sports</small>
+                                            <% (player.sports || []).forEach(sport => { %>
+                                                <span class="badge bg-light text-dark me-1"><%= sport %></span>
+                                            <% }) %>
+                                        </div>
+
+                                        <div class="d-flex gap-2 flex-wrap">
+                                            <a href="/scouting/create?playerId=<%= player._id %>"
+                                                class="btn btn-primary btn-sm flex-fill">
+                                                <i class="bi bi-clipboard-plus me-1"></i> Scout Player
+                                            </a>
+                                            <a href="/scouting/player/<%= player._id %>/history"
+                                                class="btn btn-outline-secondary btn-sm">
+                                                History
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        <% }) %>
+                    <% } else { %>
+                        <div class="col-12">
+                            <div class="card border-0 shadow-sm">
+                                <div class="card-body text-center py-5 text-muted">
+                                    <i class="bi bi-people fs-1 d-block mb-3"></i>
+                                    No eligible players found.
+                                </div>
+                            </div>
+                        </div>
+                    <% } %>
+                </div>
+
+                <% if (pagination.totalPages > 1) { %>
+                    <nav class="mt-4">
+                        <ul class="pagination justify-content-center">
+                            <% for (let i = 1; i <= pagination.totalPages; i++) { %>
+                                <li class="page-item <%= pagination.page === i ? 'active' : '' %>">
+                                    <a class="page-link"
+                                        href="/scouting/players?<%= new URLSearchParams({ ...filters, page: i }).toString() %>">
+                                        <%= i %>
+                                    </a>
+                                </li>
+                            <% } %>
+                        </ul>
+                    </nav>
+                <% } %>
+
+            </div>
+        </section>
+
+        <%- include("../partials/footer") %>
+    </main>
+</div>

@@ -1,0 +1,113 @@
+<%- include("../partials/head", { title, page }) %>
+<%- include("../partials/navbar", { user: user || null, page, csrfToken }) %>
+
+<main class="marketing-page">
+    <section class="marketing-hero">
+        <div class="container">
+            <div class="row align-items-center g-5">
+                <div class="col-lg-6" data-aos="fade-right">
+                    <span class="section-kicker"><i class="bi bi-lightning-charge-fill me-2"></i><%= content.eyebrow %></span>
+                    <h1><%= content.heading %> <span><%= content.highlight %></span></h1>
+                    <p class="marketing-lead"><%= content.description %></p>
+                    <div class="d-flex flex-wrap gap-3 mt-4">
+                        <a href="/register" class="btn btn-primary-custom btn-lg">Get started <i class="bi bi-arrow-up-right ms-2"></i></a>
+                        <a href="/features" class="btn btn-outline-dark btn-lg">Explore Athletix</a>
+                    </div>
+                    <div class="marketing-proof mt-5">
+                        <span class="proof-icon"><i class="bi bi-people-fill"></i></span>
+                        <span>One connected home for players, coaches and teams</span>
+                    </div>
+                </div>
+
+                <div class="col-lg-6" data-aos="fade-left" data-aos-delay="100">
+                    <div class="marketing-hero-visual">
+                        <img src="<%= content.image %>" alt="<%= content.imageAlt %>" fetchpriority="high">
+                        <div class="marketing-image-shade"></div>
+                        <div class="marketing-image-caption">
+                            <span class="caption-mark"><i class="bi bi-play-fill"></i></span>
+                            <span><%= content.imageNote %></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="marketing-stats" aria-label="Athletix at a glance">
+        <div class="container">
+            <div class="row g-3">
+                <% content.stats.forEach((stat, index) => { %>
+                    <div class="col-md-4" data-aos="fade-up" data-aos-delay="<%= index * 100 %>">
+                        <div class="marketing-stat"><strong><%= stat.value %></strong><span><%= stat.label %></span></div>
+                    </div>
+                <% }) %>
+            </div>
+        </div>
+    </section>
+
+    <section class="section-padding marketing-cards-section">
+        <div class="container">
+            <div class="section-heading text-center" data-aos="fade-up">
+                <span class="section-kicker"><%= content.sectionEyebrow %></span>
+                <h2 class="section-title"><%= content.sectionTitle %></h2>
+                <p class="section-description mx-auto"><%= content.sectionDescription %></p>
+            </div>
+
+            <div class="row g-4 mt-4">
+                <% content.cards.forEach((card, index) => { %>
+                    <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="<%= (index % 3) * 100 %>">
+                        <article class="marketing-card h-100">
+                            <span class="marketing-card-icon"><i class="bi <%= card.icon %>"></i></span>
+                            <h3><%= card.title %></h3>
+                            <p><%= card.text %></p>
+                            <% if (card.link) { %>
+                                <a href="<%= card.link %>" class="marketing-card-link"><%= card.linkText %><i class="bi bi-arrow-right ms-2"></i></a>
+                            <% } %>
+                        </article>
+                    </div>
+                <% }) %>
+            </div>
+        </div>
+    </section>
+
+    <section class="section-padding marketing-story-section">
+        <div class="container">
+            <div class="row align-items-center g-5">
+                <div class="col-lg-6" data-aos="fade-right">
+                    <div class="marketing-story-image">
+                        <img src="<%= content.storyImage %>" alt="<%= content.storyImageAlt %>" loading="lazy">
+                        <span class="story-image-label"><i class="bi bi-stars me-2"></i>Every detail adds up</span>
+                    </div>
+                </div>
+                <div class="col-lg-6" data-aos="fade-left">
+                    <span class="section-kicker"><%= content.storyEyebrow %></span>
+                    <h2 class="section-title"><%= content.storyTitle %></h2>
+                    <p class="section-description"><%= content.storyText %></p>
+                    <div class="marketing-points mt-4">
+                        <% content.storyPoints.forEach((point) => { %>
+                            <div><i class="bi bi-check-circle-fill"></i><span><%= point %></span></div>
+                        <% }) %>
+                    </div>
+                    <a href="/register" class="btn btn-primary-custom mt-4">Start your journey<i class="bi bi-arrow-right ms-2"></i></a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="marketing-cta-wrap">
+        <div class="container" data-aos="zoom-in">
+            <div class="marketing-cta">
+                <div>
+                    <span class="section-kicker">YOUR NEXT CHAPTER</span>
+                    <h2><%= content.ctaTitle %></h2>
+                    <p><%= content.ctaText %></p>
+                </div>
+                <a href="<%= content.ctaHref || '/register' %>" class="btn btn-light btn-lg">
+                    <%= content.ctaLabel || 'Join Athletix' %><i class="bi bi-arrow-up-right ms-2"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+</main>
+
+<%- include("../partials/footer") %>

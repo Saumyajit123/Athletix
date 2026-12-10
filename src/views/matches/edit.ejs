@@ -1,0 +1,124 @@
+<%- include("../partials/head", { title, page }) %>
+
+    <div class="dashboard-layout">
+
+        <%- include("../partials/dashboard-sidebar", { user, activePage }) %>
+
+            <main class="dashboard-main">
+
+                <%- include("../partials/dashboard-topbar", { user, title }) %>
+
+                    <section class="dashboard-content">
+
+                        <div class="mb-4">
+
+                            <a href="/matches/<%= match.slug %>" class="text-decoration-none text-muted">
+                                <i class="bi bi-arrow-left me-1"></i> Back to Match
+                            </a>
+
+                            <h2 class="fw-bold mt-3 mb-1">Edit Match</h2>
+
+                            <p class="text-muted">
+                                Update the match schedule and venue.
+                            </p>
+
+                        </div>
+
+                        <div class="dashboard-card">
+
+                            <form action="/matches/<%= match.slug %>/update" method="POST">
+
+                                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+                                <div class="row g-4">
+
+                                    <div class="col-md-6">
+
+                                        <label class="form-label fw-semibold">
+                                            Match Name
+                                        </label>
+
+                                        <input type="text" name="name" class="form-control" minlength="3"
+                                            maxlength="100" value="<%= match.name || '' %>">
+
+                                    </div>
+
+                                    <div class="col-md-6">
+
+                                        <label class="form-label fw-semibold">
+                                            Round
+                                        </label>
+
+                                        <input type="text" name="round" class="form-control" minlength="2"
+                                            maxlength="50" required value="<%= match.round %>">
+
+                                    </div>
+
+                                    <div class="col-md-6">
+
+                                        <label class="form-label fw-semibold">
+                                            Match Date and Time
+                                        </label>
+
+                                        <input type="datetime-local" name="scheduledAt" class="form-control" required
+                                            value="<%= scheduledAt %>">
+
+                                    </div>
+
+                                    <div class="col-md-6">
+
+                                        <label class="form-label fw-semibold">
+                                            Venue
+                                        </label>
+
+                                        <input type="text" name="venue" class="form-control" minlength="3"
+                                            maxlength="200" required value="<%= match.venue %>">
+
+                                    </div>
+
+                                    <div class="col-12">
+
+                                        <div class="alert alert-light border">
+
+                                            <strong>Teams:</strong>
+
+                                            <%= match.teamA?.name || "Team A" %>
+                                                vs
+                                                <%= match.teamB?.name || "Team B" %>
+
+                                                    <br>
+
+                                                    <strong>Tournament:</strong>
+
+                                                    <%= match.tournament?.name || "N/A" %>
+
+                                        </div>
+
+                                    </div>
+
+                                    <div class="col-12 d-flex justify-content-end gap-2">
+
+                                        <a href="/matches/<%= match.slug %>" class="btn btn-outline-secondary">
+                                            Cancel
+                                        </a>
+
+                                        <button type="submit" class="btn btn-primary">
+                                            <i class="bi bi-check-circle me-1"></i>
+                                            Update Match
+                                        </button>
+
+                                    </div>
+
+                                </div>
+
+                            </form>
+
+                        </div>
+
+                    </section>
+
+            </main>
+
+    </div>
+
+    <%- include("../partials/footer") %>

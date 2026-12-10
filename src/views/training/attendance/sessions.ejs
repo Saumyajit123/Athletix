@@ -1,0 +1,107 @@
+
+<%- include("../../partials/head", {
+    title: "Select Training Session",
+    page: "training-attendance"
+}) %>
+
+<div class="dashboard-layout">
+    <%- include("../../partials/dashboard-sidebar", {
+        user,
+        activePage: "training-attendance",
+        csrfToken
+    }) %>
+
+    <main class="dashboard-main">
+        <%- include("../../partials/dashboard-topbar", {
+            user,
+            title: "Select Training Session"
+        }) %>
+
+        <div class="dashboard-content">
+            <div class="container-fluid py-4">
+                <div class="mb-4">
+                    <h2 class="fw-bold mb-1">Select Training Session</h2>
+                    <p class="text-muted">
+                        Choose a session to mark or review attendance.
+                    </p>
+                </div>
+
+                <%
+                    const sessionList = sessions || [];
+                    const formatDate = (date) => date
+                        ? new Date(date).toLocaleDateString("en-IN")
+                        : "—";
+                %>
+
+                <div class="card border-0 shadow-sm">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="ps-4">Session</th>
+                                    <th>Program</th>
+                                    <th>Date</th>
+                                    <th>Coach</th>
+                                    <th>Attendance</th>
+                                    <th class="text-end pe-4">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% if (sessionList.length) { %>
+                                    <% sessionList.forEach(item => { %>
+                                        <tr>
+                                            <td class="ps-4">
+                                                <div class="fw-semibold">
+                                                    <%= item.sessionTitle %>
+                                                </div>
+                                                <small class="text-muted">
+                                                    <%= item.venue || "" %>
+                                                </small>
+                                            </td>
+                                            <td><%= item.programId?.name || "—" %></td>
+                                            <td><%= formatDate(item.sessionDate) %></td>
+                                            <td><%= item.coachId?.name || "—" %></td>
+                                            <td>
+                                                <span class="badge bg-primary">
+                                                    <%= item.attendanceCount || 0 %> marked
+                                                </span>
+                                            </td>
+                                            <td class="text-end pe-4">
+                                                <a href="/training/attendance/mark/<%= item._id %>"
+                                                    class="btn btn-sm btn-primary">
+                                                    <i class="bi bi-pencil-square me-1"></i>
+                                                    Mark
+                                                </a>
+                                                <a href="/training/attendance/session/<%= item._id %>"
+                                                    class="btn btn-sm btn-outline-secondary">
+                                                    Report
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    <% }) %>
+                                <% } else { %>
+                                    <tr>
+                                        <td colspan="6" class="text-center py-5">
+                                            <i class="bi bi-calendar-x fs-1 text-muted"></i>
+                                            <h5 class="mt-3">No Training Sessions Found</h5>
+                                            <p class="text-muted mb-0">
+                                                There are no sessions available for your account.
+                                            </p>
+                                        </td>
+                                    </tr>
+                                <% } %>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <a href="/training/attendance"
+                    class="btn btn-outline-secondary mt-3">
+                    <i class="bi bi-arrow-left me-1"></i> Back to Attendance
+                </a>
+            </div>
+        </div>
+    </main>
+</div>
+
+<%- include("../../partials/footer") %>

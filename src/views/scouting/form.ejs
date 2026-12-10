@@ -1,0 +1,210 @@
+
+<%- include("../partials/head", { title, page }) %>
+<%- include("../partials/dashboard-sidebar", { user, activePage, csrfToken }) %>
+
+<div class="dashboard-layout">
+    <main class="dashboard-main">
+        <%- include("../partials/dashboard-topbar", { user, title }) %>
+
+        <section class="dashboard-content">
+            <div class="container-fluid py-4">
+
+                <% if (errorMessages && errorMessages.length) { %>
+                    <% errorMessages.forEach(message => { %>
+                        <div class="alert alert-danger"><%= message %></div>
+                    <% }) %>
+                <% } %>
+
+                <% const isEdit = Boolean(report); %>
+                <% const selectedPlayer = report?.playerId?._id || report?.playerId || selectedPlayerId || ""; %>
+
+                <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+                    <div>
+                        <h3 class="fw-bold mb-1"><%= isEdit ? "Edit Scouting Report" : "Create Scouting Report" %></h3>
+                        <p class="text-muted mb-0">Enter player assessment and recruitment information.</p>
+                    </div>
+                    <a href="<%= isEdit ? `/scouting/report/${report._id}` : '/scouting/players' %>"
+                        class="btn btn-outline-secondary">
+                        Cancel
+                    </a>
+                </div>
+
+                <form method="POST"
+                    action="<%= isEdit ? `/scouting/report/${report._id}/update` : '/scouting/report/create' %>">
+
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-header bg-white py-3">
+                            <h5 class="mb-0 fw-semibold">Player Information</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <% if (!isEdit) { %>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Player <span class="text-danger">*</span></label>
+                                        <select name="playerId" class="form-select" required>
+                                            <option value="">Select player</option>
+                                            <% players.forEach(player => { %>
+                                                <option value="<%= player._id %>"
+                                                    <%= String(selectedPlayer) === String(player._id) ? "selected" : "" %>>
+                                                    <%= player.name %> (<%= (player.sports || []).join(", ") %>)
+                                                </option>
+                                            <% }) %>
+                                        </select>
+                                    </div>
+                                <% } else { %>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Player</label>
+                                        <input type="text" class="form-control"
+                                            value="<%= report.player?.name || 'Selected player' %>" disabled>
+                                    </div>
+                                <% } %>
+
+                                <div class="col-md-6">
+                                    <label class="form-label">Sport <span class="text-danger">*</span></label>
+                                    <input type="text" name="sport" class="form-control"
+                                        value="<%= report?.sport || '' %>" placeholder="e.g. FOOTBALL"
+                                        <%= isEdit ? "readonly" : "required" %>>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label">Position</label>
+                                    <input type="text" name="position" class="form-control"
+                                        value="<%= report?.position || '' %>" placeholder="Player position">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-header bg-white py-3">
+                            <h5 class="mb-0 fw-semibold">Ability Assessment</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label class="form-label">Current Ability (1–10) <span class="text-danger">*</span></label>
+                                    <input type="number" name="currentAbility" class="form-control"
+                                        min="1" max="10" step="0.1"
+                                        value="<%= report?.currentAbility ?? '' %>" required>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label class="form-label">Potential Ability (1–10) <span class="text-danger">*</span></label>
+                                    <input type="number" name="potentialAbility" class="form-control"
+                                        min="1" max="10" step="0.1"
+                                        value="<%= report?.potentialAbility ?? '' %>" required>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label class="form-label">Overall Rating</label>
+                                    <input type="text" class="form-control"
+                                        value="<%= report ? Number(report.overallRating || 0).toFixed(2) : 'Calculated automatically' %>"
+                                        disabled>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label">Strengths</label>
+                                    <textarea name="strengths" class="form-control" rows="3"
+                                        placeholder="Separate strengths with commas"><%= (report?.strengths || []).join(", ") %></textarea>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label">Weaknesses</label>
+                                    <textarea name="weaknesses" class="form-control" rows="3"
+                                        placeholder="Separate weaknesses with commas"><%= (report?.weaknesses || []).join(", ") %></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-header bg-white py-3">
+                            <h5 class="mb-0 fw-semibold">Detailed Assessment</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label class="form-label">Tactical Assessment</label>
+                                    <textarea name="tacticalAssessment" class="form-control" rows="4"><%= report?.tacticalAssessment || '' %></textarea>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Physical Assessment</label>
+                                    <textarea name="physicalAssessment" class="form-control" rows="4"><%= report?.physicalAssessment || '' %></textarea>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Mental Assessment</label>
+                                    <textarea name="mentalAssessment" class="form-control" rows="4"><%= report?.mentalAssessment || '' %></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-header bg-white py-3">
+                            <h5 class="mb-0 fw-semibold">Recommendation & Recruitment</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">Recommendation <span class="text-danger">*</span></label>
+                                    <select name="recommendation" class="form-select" required>
+                                        <option value="">Select recommendation</option>
+                                        <% ["HIGHLY_RECOMMENDED","RECOMMENDED","NEEDS_IMPROVEMENT","NOT_RECOMMENDED"].forEach(item => { %>
+                                            <option value="<%= item %>" <%= report?.recommendation === item ? "selected" : "" %>>
+                                                <%= item.replace(/_/g, " ") %>
+                                            </option>
+                                        <% }) %>
+                                    </select>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label">Recruitment Status</label>
+                                    <select name="recruitmentStatus" class="form-select">
+                                        <% ["IDENTIFIED","UNDER_REVIEW","SHORTLISTED","CONTACTED","TRIAL_INVITED","SIGNED","REJECTED","ARCHIVED"].forEach(item => { %>
+                                            <option value="<%= item %>"
+                                                <%= (report?.recruitmentStatus || "IDENTIFIED") === item ? "selected" : "" %>>
+                                                <%= item.replace(/_/g, " ") %>
+                                            </option>
+                                        <% }) %>
+                                    </select>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label">Next Action</label>
+                                    <input type="text" name="nextAction" class="form-control"
+                                        value="<%= report?.nextAction || '' %>"
+                                        placeholder="e.g. Arrange player trial">
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label">Next Review Date</label>
+                                    <input type="date" name="nextReviewDate" class="form-control"
+                                        value="<%= report?.nextReviewDate ? new Date(report.nextReviewDate).toISOString().slice(0,10) : '' %>">
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label">Notes</label>
+                                    <textarea name="notes" class="form-control" rows="4"><%= report?.notes || '' %></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2">
+                        <a href="<%= isEdit ? `/scouting/report/${report._id}` : '/scouting' %>"
+                            class="btn btn-light">Cancel</a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-lg me-1"></i>
+                            <%= isEdit ? "Update Report" : "Create Report" %>
+                        </button>
+                    </div>
+
+                </form>
+            </div>
+        </section>
+
+        <%- include("../partials/footer") %>
+    </main>
+</div>

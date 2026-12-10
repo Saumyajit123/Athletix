@@ -1,0 +1,428 @@
+<%- include("../../partials/head", {
+    title: "Training Sessions",
+    page: "training-sessions"
+}) %>
+
+<div class="dashboard-layout">
+
+    <%- include("../../partials/dashboard-sidebar", {
+        user,
+        activePage: "training-sessions",
+        csrfToken
+    }) %>
+
+    <main class="dashboard-main">
+
+        <%- include("../../partials/dashboard-topbar", {
+            user,
+            title: "Training Sessions"
+        }) %>
+
+        <div class="dashboard-content">
+            <div class="container-fluid py-4">
+
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+                    <div>
+                        <h2 class="fw-bold mb-1">Training Sessions</h2>
+                        <p class="text-muted mb-0">
+                            View and manage scheduled training sessions.
+                        </p>
+                    </div>
+
+                    <% if (user && ["ADMIN", "MANAGER", "COACH"].includes(String(user.role).toUpperCase())) { %>
+                        <a href="/training/sessions/create" class="btn btn-primary">
+                            <i class="bi bi-plus-lg me-1"></i>
+                            Create Session
+                        </a>
+                    <% } %>
+                </div>
+
+                <% if (typeof success !== "undefined" && success) { %>
+                    <div class="alert alert-success alert-dismissible fade show" role="alert">
+                        <% if (success === "created") { %>
+                            Training session created successfully.
+                        <% } else if (success === "updated") { %>
+                            Training session updated successfully.
+                        <% } else if (success === "status-updated") { %>
+                            Session status updated successfully.
+                        <% } else if (success === "deleted") { %>
+                            Training session deleted successfully.
+                        <% } else { %>
+                            Operation completed successfully.
+                        <% } %>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                <% } %>
+
+                <% if (typeof error !== "undefined" && error) { %>
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <%= error %>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                <% } %>
+
+                <%
+                    const currentFilters = typeof filters !== "undefined" && filters
+                        ? filters
+                        : {};
+
+                    const currentPagination = typeof pagination !== "undefined" && pagination
+                        ? pagination
+                        : { page: 1, limit: 10, totalPages: 1, totalItems: 0 };
+
+                    const sessionList = typeof sessions !== "undefined" && Array.isArray(sessions)
+                        ? sessions
+                        : [];
+
+                    const currentRole = String(user?.role || "").toUpperCase();
+
+                    const getPersonName = (person) => {
+                        if (!person) return "—";
+                        if (typeof person === "string") return person;
+                        return person.name ||
+                            [person.firstName, person.lastName].filter(Boolean).join(" ") ||
+                            person.email ||
+                            "—";
+                    };
+
+                    const getProgramName = (program) => {
+                        if (!program) return "—";
+                        if (typeof program === "string") return program;
+                        return program.name || program.programName || "Training Program";
+                    };
+
+                    const formatSessionDate = (date) => {
+                        if (!date) return "—";
+                        const parsed = new Date(date);
+                        if (Number.isNaN(parsed.getTime())) return "—";
+                        return parsed.toLocaleDateString("en-IN", {
+                            day: "2-digit",
+                            month: "short",
+                            year: "numeric"
+                        });
+                    };
+
+                    const formatSessionTime = (value) => {
+                        if (!value) return "—";
+
+                        if (typeof value === "string" && /^\d{2}:\d{2}$/.test(value)) {
+                            return value;
+                        }
+
+                        const parsed = new Date(value);
+                        if (Number.isNaN(parsed.getTime())) return String(value);
+
+                        return parsed.toLocaleTimeString("en-IN", {
+                            hour: "2-digit",
+                            minute: "2-digit",
+                            hour12: true
+                        });
+                    };
+
+                    const statusClass = (status) => {
+                        const value = String(status || "").toUpperCase();
+
+                        if (value === "COMPLETED") return "bg-success";
+                        if (value === "LIVE") return "bg-danger";
+                        if (value === "CANCELLED") return "bg-secondary";
+                        if (value === "POSTPONED") return "bg-warning text-dark";
+
+                        return "bg-primary";
+                    };
+                %>
+
+                <!-- Summary -->
+                <div class="row g-3 mb-4">
+
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <p class="text-muted mb-1">Total Sessions</p>
+                                        <h3 class="fw-bold mb-0"><%= currentPagination.totalItems || sessionList.length %></h3>
+                                    </div>
+                                    <div class="rounded-circle bg-primary bg-opacity-10 p-3">
+                                        <i class="bi bi-calendar-event text-primary fs-4"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <p class="text-muted mb-1">Scheduled</p>
+                                        <h3 class="fw-bold mb-0">
+                                            <%= sessionList.filter(s => String(s.status).toUpperCase() === "SCHEDULED").length %>
+                                        </h3>
+                                    </div>
+                                    <div class="rounded-circle bg-info bg-opacity-10 p-3">
+                                        <i class="bi bi-clock text-info fs-4"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <p class="text-muted mb-1">Live</p>
+                                        <h3 class="fw-bold mb-0">
+                                            <%= sessionList.filter(s => String(s.status).toUpperCase() === "LIVE").length %>
+                                        </h3>
+                                    </div>
+                                    <div class="rounded-circle bg-danger bg-opacity-10 p-3">
+                                        <i class="bi bi-broadcast text-danger fs-4"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <p class="text-muted mb-1">Completed</p>
+                                        <h3 class="fw-bold mb-0">
+                                            <%= sessionList.filter(s => String(s.status).toUpperCase() === "COMPLETED").length %>
+                                        </h3>
+                                    </div>
+                                    <div class="rounded-circle bg-success bg-opacity-10 p-3">
+                                        <i class="bi bi-check-circle text-success fs-4"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Filters -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-body">
+                        <form action="/training/sessions" method="GET">
+                            <div class="row g-3 align-items-end">
+
+                                <div class="col-lg-4 col-md-6">
+                                    <label class="form-label">Search</label>
+                                    <input
+                                        type="text"
+                                        name="search"
+                                        class="form-control"
+                                        placeholder="Search session title..."
+                                        value="<%= currentFilters.search || '' %>"
+                                    >
+                                </div>
+
+                                <div class="col-lg-3 col-md-6">
+                                    <label class="form-label">Status</label>
+                                    <select name="status" class="form-select">
+                                        <option value="">All Statuses</option>
+                                        <% ["SCHEDULED", "LIVE", "COMPLETED", "CANCELLED", "POSTPONED"].forEach(status => { %>
+                                            <option
+                                                value="<%= status %>"
+                                                <%= String(currentFilters.status || "").toUpperCase() === status ? "selected" : "" %>
+                                            >
+                                                <%= status.charAt(0) + status.slice(1).toLowerCase() %>
+                                            </option>
+                                        <% }) %>
+                                    </select>
+                                </div>
+
+                                <div class="col-lg-2 col-md-6">
+                                    <label class="form-label">Items per page</label>
+                                    <select name="limit" class="form-select">
+                                        <% [10, 20, 50, 100].forEach(limit => { %>
+                                            <option
+                                                value="<%= limit %>"
+                                                <%= Number(currentPagination.limit) === limit ? "selected" : "" %>
+                                            >
+                                                <%= limit %>
+                                            </option>
+                                        <% }) %>
+                                    </select>
+                                </div>
+
+                                <div class="col-lg-3 col-md-6 d-flex gap-2">
+                                    <button type="submit" class="btn btn-primary flex-fill">
+                                        <i class="bi bi-search me-1"></i> Apply
+                                    </button>
+                                    <a href="/training/sessions" class="btn btn-outline-secondary">
+                                        Reset
+                                    </a>
+                                </div>
+
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Sessions Table -->
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-transparent py-3">
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                            <h5 class="fw-bold mb-0">Session Records</h5>
+                            <span class="text-muted small">
+                                <%= sessionList.length %> session(s) on this page
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="ps-4">Session</th>
+                                        <th>Program</th>
+                                        <th>Coach</th>
+                                        <th>Date</th>
+                                        <th>Time</th>
+                                        <th>Duration</th>
+                                        <th>Status</th>
+                                        <th class="text-end pe-4">Actions</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    <% if (sessionList.length > 0) { %>
+
+                                        <% sessionList.forEach(session => { %>
+                                            <tr>
+                                                <td class="ps-4">
+                                                    <div class="fw-semibold">
+                                                        <%= session.sessionTitle || "Untitled Session" %>
+                                                    </div>
+                                                    <small class="text-muted">
+                                                        <%= session.venue || "Venue not specified" %>
+                                                    </small>
+                                                </td>
+
+                                                <td>
+                                                    <%= getProgramName(session.programId) %>
+                                                </td>
+
+                                                <td>
+                                                    <%= getPersonName(session.coachId) %>
+                                                </td>
+
+                                                <td>
+                                                    <%= formatSessionDate(session.sessionDate) %>
+                                                </td>
+
+                                                <td>
+                                                    <%= formatSessionTime(session.startAt) %>
+                                                    <span class="text-muted">-</span>
+                                                    <%= formatSessionTime(session.endAt) %>
+                                                </td>
+
+                                                <td>
+                                                    <%= session.durationMinutes || 0 %> min
+                                                </td>
+
+                                                <td>
+                                                    <span class="badge <%= statusClass(session.status) %>">
+                                                        <%= session.status || "SCHEDULED" %>
+                                                    </span>
+                                                </td>
+
+                                                <td class="text-end pe-4">
+                                                    <div class="d-inline-flex gap-1">
+
+                                                        <a
+                                                            href="/training/sessions/<%= session._id %>"
+                                                            class="btn btn-sm btn-outline-primary"
+                                                            title="View Details"
+                                                        >
+                                                            <i class="bi bi-eye"></i>
+                                                        </a>
+
+                                                        <% if (["ADMIN", "MANAGER", "COACH"].includes(currentRole)) { %>
+                                                            <a
+                                                                href="/training/sessions/<%= session._id %>/edit"
+                                                                class="btn btn-sm btn-outline-secondary"
+                                                                title="Edit Session"
+                                                            >
+                                                                <i class="bi bi-pencil"></i>
+                                                            </a>
+                                                        <% } %>
+
+                                                        <% if (["ADMIN", "MANAGER"].includes(currentRole)) { %>
+                                                            <form
+                                                                action="/training/sessions/delete/<%= session._id %>"
+                                                                method="POST"
+                                                                class="d-inline"
+                                                                onsubmit="return confirm('Are you sure you want to delete this session?');"
+                                                            >
+                                                                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                                                <button
+                                                                    type="submit"
+                                                                    class="btn btn-sm btn-outline-danger"
+                                                                    title="Delete Session"
+                                                                >
+                                                                    <i class="bi bi-trash"></i>
+                                                                </button>
+                                                            </form>
+                                                        <% } %>
+
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        <% }) %>
+
+                                    <% } else { %>
+                                        <tr>
+                                            <td colspan="8" class="text-center py-5">
+                                                <i class="bi bi-calendar-x fs-1 text-muted"></i>
+                                                <h5 class="fw-semibold mt-3">No Training Sessions Found</h5>
+                                                <p class="text-muted mb-0">
+                                                    No sessions match your current filters.
+                                                </p>
+                                            </td>
+                                        </tr>
+                                    <% } %>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Pagination -->
+                    <% if (Number(currentPagination.totalPages) > 1) { %>
+                        <div class="card-footer bg-transparent">
+                            <nav aria-label="Training sessions pagination">
+                                <ul class="pagination justify-content-center mb-0">
+
+                                    <% for (let p = 1; p <= Number(currentPagination.totalPages); p++) { %>
+                                        <li class="page-item <%= p === Number(currentPagination.page) ? 'active' : '' %>">
+                                            <a
+                                                class="page-link"
+                                                href="?page=<%= p %>&limit=<%= currentPagination.limit %>&search=<%= encodeURIComponent(currentFilters.search || '') %>&status=<%= encodeURIComponent(currentFilters.status || '') %>"
+                                            >
+                                                <%= p %>
+                                            </a>
+                                        </li>
+                                    <% } %>
+
+                                </ul>
+                            </nav>
+                        </div>
+                    <% } %>
+
+                </div>
+
+            </div>
+        </div>
+
+    </main>
+</div>
+
+<%- include("../../partials/footer") %>

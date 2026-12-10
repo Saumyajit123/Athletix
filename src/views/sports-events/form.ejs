@@ -1,0 +1,218 @@
+
+<%- include("../partials/head", { title, page: activePage }) %>
+<%- include("../partials/dashboard-sidebar", { user, activePage, csrfToken }) %>
+
+<div class="dashboard-layout">
+    <main class="dashboard-main">
+        <%- include("../partials/dashboard-topbar", { user, title }) %>
+
+        <section class="dashboard-content">
+            <div class="container-fluid py-4">
+
+                <% if (errorMessages && errorMessages.length) { %>
+                    <% errorMessages.forEach(message => { %>
+                        <div class="alert alert-danger alert-dismissible fade show">
+                            <%= message %>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    <% }) %>
+                <% } %>
+
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h3 class="fw-bold mb-1"><%= isEdit ? "Edit Sports Event" : "Create Sports Event" %></h3>
+                        <p class="text-muted mb-0">Enter the event information below.</p>
+                    </div>
+                    <a href="/sports-events" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left me-1"></i> Back
+                    </a>
+                </div>
+
+                <form action="<%= formAction %>" method="POST">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-header bg-white py-3">
+                            <h5 class="mb-0 fw-semibold">Basic Information</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">Event name <span class="text-danger">*</span></label>
+                                    <input type="text" name="name" class="form-control" required minlength="3" maxlength="100"
+                                        value="<%= event?.name || '' %>">
+                                </div>
+
+                                <div class="col-md-3">
+                                    <label class="form-label">Event type <span class="text-danger">*</span></label>
+                                    <select name="eventType" class="form-select" required>
+                                        <option value="">Select event type</option>
+                                        <% ["SPORTS_CAMP","WORKSHOP","FITNESS_CHALLENGE","EXHIBITION","TRIAL","FRIENDLY_MATCH","ACADEMY_EVENT"].forEach(type => { %>
+                                            <option value="<%= type %>" <%= event?.eventType === type ? "selected" : "" %>>
+                                                <%= type.replace(/_/g, " ") %>
+                                            </option>
+                                        <% }) %>
+                                    </select>
+                                </div>
+
+                                <div class="col-md-3">
+                                    <label class="form-label">Sport <span class="text-danger">*</span></label>
+                                    <select name="sport" class="form-select" required>
+                                        <option value="">Select sport</option>
+                                        <% ["FOOTBALL","CRICKET","BASKETBALL","BADMINTON","TENNIS","SWIMMING","ATHLETICS","VOLLEYBALL","OTHER"].forEach(sport => { %>
+                                            <option value="<%= sport %>" <%= event?.sport === sport ? "selected" : "" %>>
+                                                <%= sport %>
+                                            </option>
+                                        <% }) %>
+                                    </select>
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label">Description <span class="text-danger">*</span></label>
+                                    <textarea name="description" class="form-control" rows="4" required minlength="10"><%= event?.description || '' %></textarea>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label">Academy <span class="text-danger">*</span></label>
+                                    <select name="academyId" class="form-select" required <%= isEdit ? "disabled" : "" %>>
+                                        <option value="">Select academy</option>
+                                        <% academies.forEach(academy => { %>
+                                            <option value="<%= academy._id %>" <%= String(event?.academyId?._id || event?.academyId || "") === String(academy._id) ? "selected" : "" %>>
+                                                <%= academy.name %>
+                                            </option>
+                                        <% }) %>
+                                    </select>
+                                    <% if (isEdit) { %>
+                                        <!-- <input type="hidden" name="academyId" value="<%= event.academyId?._id || event.academyId %>"> -->
+                                        <small class="text-muted">Academy cannot be changed after event creation.</small>
+                                    <% } %>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-header bg-white py-3">
+                            <h5 class="mb-0 fw-semibold">Venue Details</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">Venue name <span class="text-danger">*</span></label>
+                                    <input type="text" name="venue[name]" class="form-control" required
+                                        value="<%= event?.venue?.name || '' %>">
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label">City <span class="text-danger">*</span></label>
+                                    <input type="text" name="venue[city]" class="form-control" required
+                                        value="<%= event?.venue?.city || '' %>">
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label">Full address <span class="text-danger">*</span></label>
+                                    <textarea name="venue[address]" class="form-control" rows="2" required><%= event?.venue?.address || '' %></textarea>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label">State</label>
+                                    <input type="text" name="venue[state]" class="form-control"
+                                        value="<%= event?.venue?.state || '' %>">
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label">Country</label>
+                                    <input type="text" name="venue[country]" class="form-control"
+                                        value="<%= event?.venue?.country || 'India' %>">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-header bg-white py-3">
+                            <h5 class="mb-0 fw-semibold">Schedule and Capacity</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label class="form-label">Start date <span class="text-danger">*</span></label>
+                                    <input type="datetime-local" name="startDate" class="form-control" required
+                                        value="<%= event?.startDate ? new Date(event.startDate).toISOString().slice(0,16) : '' %>">
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label class="form-label">End date <span class="text-danger">*</span></label>
+                                    <input type="datetime-local" name="endDate" class="form-control" required
+                                        value="<%= event?.endDate ? new Date(event.endDate).toISOString().slice(0,16) : '' %>">
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label class="form-label">Registration deadline <span class="text-danger">*</span></label>
+                                    <input type="datetime-local" name="registrationDeadline" class="form-control" required
+                                        value="<%= event?.registrationDeadline ? new Date(event.registrationDeadline).toISOString().slice(0,16) : '' %>">
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label class="form-label">Maximum participants <span class="text-danger">*</span></label>
+                                    <input type="number" name="maxParticipants" class="form-control" min="1" required
+                                        value="<%= event?.maxParticipants ?? 1 %>">
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label class="form-label">Registration fee</label>
+                                    <input type="number" name="registrationFee" class="form-control" min="0" step="0.01"
+                                        value="<%= event?.registrationFee ?? 0 %>">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-header bg-white py-3">
+                            <h5 class="mb-0 fw-semibold">Eligibility and Requirements</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">Minimum age</label>
+                                    <input type="number" name="ageLimit[minimum]" class="form-control" min="1"
+                                        value="<%= event?.ageLimit?.minimum ?? '' %>">
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label">Maximum age</label>
+                                    <input type="number" name="ageLimit[maximum]" class="form-control" min="1"
+                                        value="<%= event?.ageLimit?.maximum ?? '' %>">
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label">Eligibility details</label>
+                                    <textarea name="eligibility" class="form-control" rows="3"><%= event?.eligibility || '' %></textarea>
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label">Requirements</label>
+                                    <textarea name="requirementsText" class="form-control" rows="3"
+                                        placeholder="Enter one requirement per line"><%= Array.isArray(event?.requirements) ? event.requirements.join("\n") : "" %></textarea>
+                                    <small class="text-muted">Enter each requirement on a separate line.</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2">
+                        <a href="/sports-events" class="btn btn-light">Cancel</a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle me-1"></i>
+                            <%= isEdit ? "Update Event" : "Create Event" %>
+                        </button>
+                    </div>
+                </form>
+
+            </div>
+        </section>
+
+        <%- include("../partials/footer") %>
+    </main>
+</div>

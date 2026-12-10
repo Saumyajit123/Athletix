@@ -1,0 +1,204 @@
+
+<%- include("../partials/head", { title, page }) %>
+<%- include("../partials/dashboard-sidebar", { user, activePage, csrfToken }) %>
+
+<div class="dashboard-layout">
+    <main class="dashboard-main">
+        <%- include("../partials/dashboard-topbar", { user, title }) %>
+
+        <section class="dashboard-content">
+            <div class="container-fluid py-4">
+
+                <% if (successMessages && successMessages.length) { %>
+                    <% successMessages.forEach(message => { %>
+                        <div class="alert alert-success alert-dismissible fade show">
+                            <%= message %>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    <% }) %>
+                <% } %>
+
+                <% if (errorMessages && errorMessages.length) { %>
+                    <% errorMessages.forEach(message => { %>
+                        <div class="alert alert-danger alert-dismissible fade show">
+                            <%= message %>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    <% }) %>
+                <% } %>
+
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+                    <div>
+                        <h3 class="fw-bold mb-1">Scouting Reports</h3>
+                        <p class="text-muted mb-0">Discover talent and manage player recruitment.</p>
+                    </div>
+
+                    <div class="d-flex gap-2 flex-wrap">
+                        <a href="/scouting/players" class="btn btn-outline-primary">
+                            <i class="bi bi-search me-1"></i> Discover Players
+                        </a>
+                        <a href="/scouting/create" class="btn btn-primary">
+                            <i class="bi bi-plus-lg me-1"></i> New Report
+                        </a>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-body">
+                                <small class="text-muted">Total Reports</small>
+                                <h3 class="fw-bold mb-0"><%= pagination.total %></h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-body">
+                                <small class="text-muted">Current Page</small>
+                                <h3 class="fw-bold mb-0"><%= pagination.page %></h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-body">
+                                <small class="text-muted">Total Pages</small>
+                                <h3 class="fw-bold mb-0"><%= pagination.totalPages %></h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-body">
+                        <form method="GET" action="/scouting" class="row g-3 align-items-end">
+
+                            <div class="col-md-3">
+                                <label class="form-label">Sport</label>
+                                <input type="text" name="sport" class="form-control"
+                                    value="<%= filters.sport || '' %>" placeholder="e.g. FOOTBALL">
+                            </div>
+
+                            <div class="col-md-3">
+                                <label class="form-label">Recruitment Status</label>
+                                <select name="recruitmentStatus" class="form-select">
+                                    <option value="">All statuses</option>
+                                    <% ["IDENTIFIED","UNDER_REVIEW","SHORTLISTED","CONTACTED","TRIAL_INVITED","SIGNED","REJECTED","ARCHIVED"].forEach(status => { %>
+                                        <option value="<%= status %>" <%= filters.recruitmentStatus === status ? "selected" : "" %>>
+                                            <%= status.replace(/_/g, " ") %>
+                                        </option>
+                                    <% }) %>
+                                </select>
+                            </div>
+
+                            <div class="col-md-3">
+                                <label class="form-label">Recommendation</label>
+                                <select name="recommendation" class="form-select">
+                                    <option value="">All recommendations</option>
+                                    <% ["HIGHLY_RECOMMENDED","RECOMMENDED","NEEDS_IMPROVEMENT","NOT_RECOMMENDED"].forEach(item => { %>
+                                        <option value="<%= item %>" <%= filters.recommendation === item ? "selected" : "" %>>
+                                            <%= item.replace(/_/g, " ") %>
+                                        </option>
+                                    <% }) %>
+                                </select>
+                            </div>
+
+                            <div class="col-md-3 d-flex gap-2">
+                                <button class="btn btn-primary flex-fill" type="submit">
+                                    <i class="bi bi-funnel me-1"></i> Filter
+                                </button>
+                                <a href="/scouting" class="btn btn-outline-secondary">Reset</a>
+                            </div>
+
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-white py-3">
+                        <h5 class="mb-0 fw-semibold">All Scouting Reports</h5>
+                    </div>
+
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Player</th>
+                                        <th>Sport</th>
+                                        <th>Position</th>
+                                        <th>Overall Rating</th>
+                                        <th>Recommendation</th>
+                                        <th>Recruitment</th>
+                                        <th>Date</th>
+                                        <th class="text-end">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <% if (reports.length) { %>
+                                        <% reports.forEach(report => { %>
+                                            <tr>
+                                                <td>
+                                                    <div class="fw-semibold">
+                                                        <%= report.player?.name || "Player unavailable" %>
+                                                    </div>
+                                                    <small class="text-muted"><%= report.player?.email || "" %></small>
+                                                </td>
+                                                <td><span class="badge bg-light text-dark"><%= report.sport %></span></td>
+                                                <td><%= report.position || "—" %></td>
+                                                <td>
+                                                    <span class="fw-bold"><%= Number(report.overallRating || 0).toFixed(1) %>/10</span>
+                                                </td>
+                                                <td>
+                                                    <span class="badge bg-info-subtle text-info-emphasis">
+                                                        <%= (report.recommendation || "").replace(/_/g, " ") %>
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    <span class="badge bg-secondary">
+                                                        <%= (report.recruitmentStatus || "").replace(/_/g, " ") %>
+                                                    </span>
+                                                </td>
+                                                <td><%= report.createdAt ? new Date(report.createdAt).toLocaleDateString() : "—" %></td>
+                                                <td class="text-end">
+                                                    <a href="/scouting/report/<%= report._id %>" class="btn btn-sm btn-outline-primary">
+                                                        View
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                        <% }) %>
+                                    <% } else { %>
+                                        <tr>
+                                            <td colspan="8" class="text-center py-5 text-muted">
+                                                No scouting reports found.
+                                            </td>
+                                        </tr>
+                                    <% } %>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <% if (pagination.totalPages > 1) { %>
+                    <nav class="mt-4">
+                        <ul class="pagination justify-content-center">
+                            <% for (let i = 1; i <= pagination.totalPages; i++) { %>
+                                <li class="page-item <%= pagination.page === i ? 'active' : '' %>">
+                                    <a class="page-link"
+                                       href="/scouting?<%= new URLSearchParams({ ...filters, page: i }).toString() %>">
+                                        <%= i %>
+                                    </a>
+                                </li>
+                            <% } %>
+                        </ul>
+                    </nav>
+                <% } %>
+
+            </div>
+        </section>
+
+        <%- include("../partials/footer") %>
+    </main>
+</div>

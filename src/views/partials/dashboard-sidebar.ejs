@@ -1,0 +1,323 @@
+
+<%
+const menus = {
+    ADMIN: [
+        { label: "Overview", icon: "bi-grid-1x2", href: "/dashboard", key: "overview" },
+        { label: "Managers", icon: "bi-people", href: "/managers", key: "managers" },
+        { label: "Coaches", icon: "bi-person-video3", href: "/coaches", key: "coaches" },
+        { label: "Players", icon: "bi-person-running", href: "/players", key: "players" },
+        { label: "Tournaments", icon: "bi-trophy", href: "/tournaments", key: "tournaments" },
+        { label: "Reports", icon: "bi-bar-chart", href: "/reports", key: "reports" },
+        { label: "Matches", icon: "bi-calendar-event", href: "/matches", key: "matches" },
+        { label: "Rankings", icon: "bi-bar-chart", href: "/rankings", key: "rankings" },
+        { label: "Academy", icon: "bi-building", href: "/academies", key: "academies" },
+        { label: "Training Programs", icon: "bi-journal-bookmark", href: "/training/programs", key: "training-programs" },
+        { label: "Training Sessions", icon: "bi-calendar2-week", href: "/training/sessions", key: "training-sessions" },
+        {
+  label: "Training Attendance",
+  icon: "bi-calendar-check",
+  href: "/training/attendance",
+  key: "training-attendance"
+}, {
+    label: "Player Development",
+    icon: "bi-graph-up-arrow",
+    href: "/player-development",
+    key: "player-development"
+}, {
+    label: "Player Injuries",
+    icon: "bi-heart-pulse",
+    href: "/player-injuries",
+    key: "player-injuries"
+}, {
+    label: "Match Squads",
+    icon: "bi-people-fill",
+    href: "/match-squads",
+    key: "match-squads"
+}, {
+    label: "Match Analytics",
+    icon: "bi-bar-chart-line",
+    href: "/match-analytics",
+    key: "match-analytics"
+}, {
+    label: "Scouting",
+    icon: "bi-binoculars",
+    href: "/scouting",
+    key: "scouting"
+}, {
+    label: "Sports Events",
+    icon: "bi-calendar-event",
+    href: "/sports-events",
+    key: "sports-events"
+}, {
+    label: "Sports Event Analytics",
+    icon: "bi-graph-up-arrow",
+    href: "/sports-event-analytics",
+    key: "sports-event-analytics"
+}, {
+    label: "Event Certificates",
+    icon: "bi-award",
+    href: "/event-certificates",
+    key: "event-certificates"
+},
+    ],
+
+    MANAGER: [
+        { label: "Overview", icon: "bi-grid-1x2", href: "/dashboard", key: "overview" },
+        { label: "Players", icon: "bi-person-running", href: "/players", key: "players" },
+        { label: "Coaches", icon: "bi-person-video3", href: "/coaches", key: "coaches" },
+        { label: "Teams", icon: "bi-people", href: "/teams", key: "teams" },
+        { label: "Tournaments", icon: "bi-trophy", href: "/tournaments", key: "tournaments" },
+        { label: "Matches", icon: "bi-calendar-event", href: "/matches", key: "matches" },
+        { label: "Rankings", icon: "bi-bar-chart", href: "/rankings", key: "rankings" },
+        { label: "Academy", icon: "bi-building", href: "/academies", key: "academies" },
+        { label: "Training Programs", icon: "bi-journal-bookmark", href: "/training/programs", key: "training-programs" },
+        { label: "Training Sessions", icon: "bi-calendar2-week", href: "/training/sessions", key: "training-sessions" },
+        {
+  label: "Training Attendance",
+  icon: "bi-calendar-check",
+  href: "/training/attendance",
+  key: "training-attendance"
+}, {
+    label: "Player Development",
+    icon: "bi-graph-up-arrow",
+    href: "/player-development",
+    key: "player-development"
+}, {
+    label: "Player Injuries",
+    icon: "bi-heart-pulse",
+    href: "/player-injuries",
+    key: "player-injuries"
+}, {
+    label: "Match Squads",
+    icon: "bi-people-fill",
+    href: "/match-squads",
+    key: "match-squads"
+}, {
+    label: "Match Analytics",
+    icon: "bi-bar-chart-line",
+    href: "/match-analytics",
+    key: "match-analytics"
+}, {
+    label: "Scouting",
+    icon: "bi-binoculars",
+    href: "/scouting",
+    key: "scouting"
+}, {
+    label: "Sports Events",
+    icon: "bi-calendar-event",
+    href: "/sports-events",
+    key: "sports-events"
+}, {
+    label: "Sports Event Analytics",
+    icon: "bi-graph-up-arrow",
+    href: "/sports-event-analytics",
+    key: "sports-event-analytics"
+}, {
+    label: "Event Certificates",
+    icon: "bi-award",
+    href: "/event-certificates",
+    key: "event-certificates"
+},
+    ],
+
+    COACH: [
+        { label: "Overview", icon: "bi-grid-1x2", href: "/dashboard", key: "overview" },
+        { label: "My Teams", icon: "bi-people", href: "/teams", key: "teams" },
+        { label: "Players", icon: "bi-person-running", href: "/players", key: "players" },
+        { label: "Performance", icon: "bi-graph-up", href: "/performances", key: "performance" },
+        { label: "Rankings", icon: "bi-bar-chart", href: "/rankings", key: "rankings" },
+        { label: "Recommendations", icon: "bi-stars", href: "/recommendations", key: "recommendations" },
+        { label: "Matches", icon: "bi-calendar-event", href: "/matches", key: "matches" },
+        { label: "Training Programs", icon: "bi-journal-bookmark", href: "/training/programs", key: "training-programs" },
+        { label: "Training Sessions", icon: "bi-calendar2-week", href: "/training/sessions", key: "training-sessions" },
+        {
+  label: "Training Attendance",
+  icon: "bi-calendar-check",
+  href: "/training/attendance",
+  key: "training-attendance"
+}, {
+    label: "Player Development",
+    icon: "bi-graph-up-arrow",
+    href: "/player-development",
+    key: "player-development"
+}, {
+    label: "Player Injuries",
+    icon: "bi-heart-pulse",
+    href: "/player-injuries",
+    key: "player-injuries"
+}, {
+    label: "Match Squads",
+    icon: "bi-people-fill",
+    href: "/match-squads",
+    key: "match-squads"
+}, {
+    label: "Match Analytics",
+    icon: "bi-bar-chart-line",
+    href: "/match-analytics",
+    key: "match-analytics"
+},{
+    label: "Scouting",
+    icon: "bi-binoculars",
+    href: "/scouting",
+    key: "scouting"
+}, {
+    label: "Sports Events",
+    icon: "bi-calendar-event",
+    href: "/sports-events",
+    key: "sports-events"
+},
+    ],
+
+    PLAYER: [
+        { label: "Overview", icon: "bi-grid-1x2", href: "/dashboard", key: "overview" },
+        { label: "My Teams", icon: "bi-people", href: "/teams", key: "teams" },
+        { label: "My Performance", icon: "bi-graph-up", href: "/performances", key: "performance" },
+        { label: "Tournaments", icon: "bi-trophy", href: "/tournaments", key: "tournaments" },
+        { label: "Rankings", icon: "bi-bar-chart", href: "/rankings", key: "rankings" },
+        { label: "My Portfolio", icon: "bi-person-badge", href: "/portfolio", key: "portfolio" },
+        { label: "Matches", icon: "bi-calendar-event", href: "/matches", key: "matches" },
+        { label: "Training Programs", icon: "bi-journal-bookmark", href: "/training/programs", key: "training-programs" },
+        { label: "Training Sessions", icon: "bi-calendar2-week", href: "/training/sessions", key: "training-sessions" },
+        {
+  label: "Training Attendance",
+  icon: "bi-calendar-check",
+  href: "/training/attendance",
+  key: "training-attendance"
+}, {
+    label: "Player Development",
+    icon: "bi-graph-up-arrow",
+    href: "/player-development",
+    key: "player-development"
+}, {
+    label: "Player Injuries",
+    icon: "bi-heart-pulse",
+    href: "/player-injuries",
+    key: "player-injuries"
+}, {
+    label: "Match Analytics",
+    icon: "bi-bar-chart-line",
+    href: "/match-analytics",
+    key: "match-analytics"
+}, {
+    label: "Sports Events",
+    icon: "bi-calendar-event",
+    href: "/sports-events",
+    key: "sports-events"
+}, {
+    label: "My Certificates",
+    icon: "bi-award",
+    href: "/event-certificates/my-certificates",
+    key: "event-certificates"
+},
+    ]
+};
+
+const currentRole = String(user?.role || user?.roleName || "").toUpperCase();
+const roleMenu = menus[currentRole] || [];
+%>
+
+<aside class="dashboard-sidebar" id="dashboardSidebar">
+
+    <!-- Brand -->
+    <a href="/" class="sidebar-brand">
+        <span class="brand-icon">
+            <i class="bi bi-trophy-fill"></i>
+        </span>
+        ATHLETIX<span class="brand-dot">.</span>
+    </a>
+
+    <!-- User Information -->
+    <div class="sidebar-user">
+
+        <% if (user?.profileImage?.url) { %>
+            <img src="<%= user.profileImage.url %>" alt="Profile">
+        <% } else { %>
+            <span class="sidebar-avatar">
+                <%= user?.name ? user.name.charAt(0).toUpperCase() : "U" %>
+            </span>
+        <% } %>
+
+        <div>
+            <strong>
+                <%= user?.name || "User" %>
+            </strong>
+
+            <small>
+                <%= currentRole %>
+            </small>
+        </div>
+
+    </div>
+
+    <!-- Main Menu -->
+    <span class="sidebar-label">MENU</span>
+
+    <nav class="sidebar-menu">
+
+        <% roleMenu.forEach((item) => { %>
+
+            <a
+                href="<%= item.href %>"
+                class="<%= activePage === item.key ? 'active' : '' %>"
+            >
+                <i class="bi <%= item.icon %>"></i>
+
+                <span>
+                    <%= item.label %>
+                </span>
+            </a>
+
+        <% }) %>
+
+    </nav>
+
+    <!-- General Menu -->
+    <span class="sidebar-label mt-4">GENERAL</span>
+
+    <nav class="sidebar-menu">
+
+        <a
+            href="/chat"
+            class="<%= activePage === 'chat' ? 'active' : '' %>"
+        >
+            <i class="bi bi-chat-dots"></i>
+            <span>Messages</span>
+        </a>
+
+        <a
+            href="/profile"
+            class="<%= activePage === 'profile' ? 'active' : '' %>"
+        >
+            <i class="bi bi-person-circle"></i>
+            <span>My Profile</span>
+        </a>
+
+    </nav>
+
+    <!-- Sidebar Bottom -->
+    <div class="sidebar-bottom">
+
+        <div class="sidebar-help">
+            <i class="bi bi-headset"></i>
+            <strong>Need help?</strong>
+            <small>Contact your administrator.</small>
+        </div>
+
+        <form action="/logout" method="POST">
+
+            <input
+                type="hidden"
+                name="_csrf"
+                value="<%= csrfToken %>"
+            >
+
+            <button type="submit" class="sidebar-logout">
+                <i class="bi bi-box-arrow-left"></i>
+                Logout
+            </button>
+
+        </form>
+
+    </div>
+
+</aside>

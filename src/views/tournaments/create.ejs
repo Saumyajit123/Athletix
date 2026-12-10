@@ -1,0 +1,115 @@
+<%- include("../partials/head", { title, page }) %>
+
+    <div class="dashboard-layout">
+        <%- include("../partials/dashboard-sidebar", { user, activePage: "tournaments" }) %>
+
+            <main class="dashboard-main">
+                <%- include("../partials/dashboard-topbar", { user, title }) %>
+
+                    <div class="container-fluid py-4">
+                        <div class="mb-4">
+                            <a href="/tournaments" class="text-decoration-none">
+                                <i class="bi bi-arrow-left me-1"></i> Back to Tournaments
+                            </a>
+                            <h3 class="fw-bold mt-3">Create Tournament</h3>
+                            <p class="text-muted">Submit your tournament for Admin approval.</p>
+                        </div>
+
+                        <% if (errors && errors.length) { %>
+                            <div class="alert alert-danger">
+                                <% errors.forEach(message=> { %>
+                                    <div>
+                                        <%= message %>
+                                    </div>
+                                    <% }) %>
+                            </div>
+                            <% } %>
+
+                                <div class="dashboard-card p-4">
+                                    <form action="/tournaments" method="POST">
+                                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+                                        <div class="row g-3">
+
+                                            <div class="col-md-6">
+                                                <label class="form-label">Tournament Name *</label>
+                                                <input type="text" name="name" class="form-control" required
+                                                    value="<%= formDataValues.name || '' %>"
+                                                    placeholder="Enter tournament name">
+                                            </div>
+
+                                            <div class="col-md-6">
+                                                <label class="form-label">Sport *</label>
+                                                <select name="sport" class="form-select" required>
+                                                    <option value="">Select Sport</option>
+                                                    <% formData.sports.forEach(sport=> { %>
+                                                        <option value="<%= sport %>" <%=formDataValues.sport===sport
+                                                            ? "selected" : "" %>
+                                                            ><%= sport %>
+                                                        </option>
+                                                        <% }) %>
+                                                </select>
+                                            </div>
+
+                                            <div class="col-md-6">
+                                                <label class="form-label">Tournament Format *</label>
+                                                <select name="format" class="form-select" required>
+                                                    <option value="">Select Format</option>
+                                                    <% formData.formats.forEach(format=> { %>
+                                                        <option value="<%= format %>" <%=formDataValues.format===format
+                                                            ? "selected" : "" %>
+                                                            ><%= format.replaceAll("_", " " ) %>
+                                                        </option>
+                                                        <% }) %>
+                                                </select>
+                                            </div>
+
+                                            <div class="col-md-6">
+                                                <label class="form-label">Venue *</label>
+                                                <input type="text" name="venue" class="form-control" required
+                                                    value="<%= formDataValues.venue || '' %>"
+                                                    placeholder="Enter tournament venue">
+                                            </div>
+
+                                            <div class="col-md-4">
+                                                <label class="form-label">Start Date *</label>
+                                                <input type="date" name="startDate" class="form-control" required
+                                                    value="<%= formDataValues.startDate || '' %>">
+                                            </div>
+
+                                            <div class="col-md-4">
+                                                <label class="form-label">End Date *</label>
+                                                <input type="date" name="endDate" class="form-control" required
+                                                    value="<%= formDataValues.endDate || '' %>">
+                                            </div>
+
+                                            <div class="col-md-4">
+                                                <label class="form-label">Registration Deadline *</label>
+                                                <input type="date" name="registrationDeadline" class="form-control"
+                                                    required value="<%= formDataValues.registrationDeadline || '' %>">
+                                            </div>
+
+                                            <div class="col-12">
+                                                <label class="form-label">Rules</label>
+                                                <textarea name="rules" class="form-control" rows="5"
+                                                    placeholder="Enter tournament rules..."><%= formDataValues.rules || '' %></textarea>
+                                            </div>
+
+                                            <div class="col-12 mt-4 d-flex gap-2">
+                                                <button type="submit" class="btn btn-primary">
+                                                    <i class="bi bi-send me-2"></i>Submit for Approval
+                                                </button>
+
+                                                <a href="/tournaments" class="btn btn-outline-secondary">
+                                                    Cancel
+                                                </a>
+                                            </div>
+
+                                        </div>
+                                    </form>
+                                </div>
+                    </div>
+            </main>
+    </div>
+
+    <%- include("../partials/footer") %>

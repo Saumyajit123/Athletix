@@ -1,0 +1,141 @@
+<%- include("../partials/head", { title, page }) %>
+
+    <div class="dashboard-layout">
+        <%- include("../partials/dashboard-sidebar", { user, activePage }) %>
+
+            <main class="dashboard-main">
+                <%- include("../partials/dashboard-topbar", { user, title }) %>
+
+                    <div class="container-fluid py-4">
+                        <div class="mb-4">
+                            <a href="/academies" class="text-decoration-none">
+                                <i class="bi bi-arrow-left me-1"></i> Back to Academies
+                            </a>
+                            <h3 class="fw-bold mt-3">
+                                <%= academy ? "Edit Academy" : "Create Academy" %>
+                            </h3>
+                            <p class="text-muted">Enter the academy information below.</p>
+                        </div>
+
+                        <form action="<%= formAction %>" method="POST">
+                            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+                            <div class="card border-0 shadow-sm mb-4">
+                                <div class="card-body p-4">
+                                    <h5 class="fw-bold mb-3">Basic Information</h5>
+
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <label class="form-label">Academy Name *</label>
+                                            <input type="text" name="name" class="form-control" required minlength="3"
+                                                value="<%= academy?.name || '' %>">
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <label class="form-label">Contact Email</label>
+                                            <input type="email" name="contactEmail" class="form-control"
+                                                value="<%= academy?.contactEmail || '' %>">
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <label class="form-label">Contact Phone</label>
+                                            <input type="text" name="contactPhone" class="form-control"
+                                                value="<%= academy?.contactPhone || '' %>">
+                                        </div>
+
+                                        <% if (user.role==="ADMIN" ) { %>
+                                            <div class="col-md-6">
+                                                <label class="form-label">Assign Manager</label>
+                                                <select name="managerId" class="form-select">
+                                                    <option value="">No manager assigned</option>
+                                                    <% managers.forEach(manager=> { %>
+                                                        <option value="<%= manager._id %>"
+                                                            <%=academy?.managerId?.toString()===manager._id.toString()
+                                                            ? "selected" : "" %>>
+                                                            <%= manager.name %> — <%= manager.email %>
+                                                        </option>
+                                                        <% }) %>
+                                                </select>
+                                            </div>
+                                            <% } %>
+
+                                                <div class="col-12">
+                                                    <label class="form-label">Description</label>
+                                                    <textarea name="description" rows="4"
+                                                        class="form-control"><%= academy?.description || '' %></textarea>
+                                                </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="card border-0 shadow-sm mb-4">
+                                <div class="card-body p-4">
+                                    <h5 class="fw-bold mb-3">Sports Offered *</h5>
+
+                                    <div class="row g-3">
+                                        <% sports.forEach(sport=> { %>
+                                            <div class="col-md-3 col-6">
+                                                <label class="form-check">
+                                                    <input class="form-check-input" type="checkbox" name="sports"
+                                                        value="<%= sport %>" <%=(academy?.sports || []).includes(sport)
+                                                        ? "checked" : "" %>>
+                                                    <span class="form-check-label">
+                                                        <%= sport %>
+                                                    </span>
+                                                </label>
+                                            </div>
+                                            <% }) %>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="card border-0 shadow-sm mb-4">
+                                <div class="card-body p-4">
+                                    <h5 class="fw-bold mb-3">Academy Address</h5>
+
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <label class="form-label">Street</label>
+                                            <input type="text" name="address[street]" class="form-control"
+                                                value="<%= academy?.address?.street || '' %>">
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <label class="form-label">City</label>
+                                            <input type="text" name="address[city]" class="form-control"
+                                                value="<%= academy?.address?.city || '' %>">
+                                        </div>
+
+                                        <div class="col-md-4">
+                                            <label class="form-label">State</label>
+                                            <input type="text" name="address[state]" class="form-control"
+                                                value="<%= academy?.address?.state || '' %>">
+                                        </div>
+
+                                        <div class="col-md-4">
+                                            <label class="form-label">Country</label>
+                                            <input type="text" name="address[country]" class="form-control"
+                                                value="<%= academy?.address?.country || '' %>">
+                                        </div>
+
+                                        <div class="col-md-4">
+                                            <label class="form-label">Postal Code</label>
+                                            <input type="text" name="address[postalCode]" class="form-control"
+                                                value="<%= academy?.address?.postalCode || '' %>">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="d-flex gap-2">
+                                <button type="submit" class="btn btn-primary px-4">
+                                    <%= academy ? "Save Changes" : "Create Academy" %>
+                                </button>
+                                <a href="/academies" class="btn btn-outline-secondary">Cancel</a>
+                            </div>
+                        </form>
+                    </div>
+            </main>
+    </div>
+
+    <%- include("../partials/footer") %>

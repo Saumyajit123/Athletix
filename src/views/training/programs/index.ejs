@@ -1,0 +1,343 @@
+<%- include("../../partials/head", { title: title, page: page }) %>
+
+    <div class="dashboard-layout">
+        <%- include("../../partials/dashboard-sidebar", { user: user, activePage: activePage }) %>
+
+            <main class="dashboard-main">
+                <%- include("../../partials/dashboard-topbar", { user: user, title: title }) %>
+
+                    <div class="container-fluid py-4">
+
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+                            <div>
+                                <h2 class="fw-bold mb-1">Training Programs</h2>
+                                <p class="text-muted mb-0">
+                                    Manage and monitor sports training programs.
+                                </p>
+                            </div>
+
+                            <% if (user && (user.role==="ADMIN" || user.role==="MANAGER" )) { %>
+                                <a href="/training/programs/create" class="btn btn-primary">
+                                    <i class="bi bi-plus-lg me-1"></i>
+                                    Create Program
+                                </a>
+                                <% } %>
+                        </div>
+
+                        <% if (success==="created" ) { %>
+                            <div class="alert alert-success">
+                                Training program created successfully.
+                            </div>
+                            <% } %>
+
+                                <% if (success==="reviewed" ) { %>
+                                    <div class="alert alert-success">
+                                        Training program reviewed successfully.
+                                    </div>
+                                    <% } %>
+
+                                        <% if (success==="deleted" ) { %>
+                                            <div class="alert alert-success">
+                                                Training program deleted successfully.
+                                            </div>
+                                            <% } %>
+
+                                                <% if (success==="enrolled" ) { %>
+                                                    <div class="alert alert-success">
+                                                        Enrollment request submitted successfully.
+                                                    </div>
+                                                    <% } %>
+
+                                                        <!-- Statistics -->
+                                                        <div class="row g-3 mb-4">
+
+                                                            <div class="col-md-4">
+                                                                <div class="card border-0 shadow-sm h-100">
+                                                                    <div class="card-body">
+                                                                        <div class="text-muted mb-2">Programs Found
+                                                                        </div>
+                                                                        <h3 class="fw-bold">
+                                                                            <%= pagination ? pagination.total : 0 %>
+                                                                        </h3>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+
+                                                            <div class="col-md-4">
+                                                                <div class="card border-0 shadow-sm h-100">
+                                                                    <div class="card-body">
+                                                                        <div class="text-muted mb-2">Current Page</div>
+                                                                        <h3 class="fw-bold">
+                                                                            <%= pagination ? pagination.page : 1 %>
+                                                                        </h3>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+
+                                                            <div class="col-md-4">
+                                                                <div class="card border-0 shadow-sm h-100">
+                                                                    <div class="card-body">
+                                                                        <div class="text-muted mb-2">Total Pages</div>
+                                                                        <h3 class="fw-bold">
+                                                                            <%= pagination ? pagination.totalPages : 1
+                                                                                %>
+                                                                        </h3>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+
+                                                        </div>
+
+                                                        <!-- Filters -->
+                                                        <div class="card border-0 shadow-sm mb-4">
+                                                            <div class="card-body">
+
+                                                                <form method="GET" action="/training/programs"
+                                                                    class="row g-3 align-items-end">
+
+                                                                    <div class="col-lg-4">
+                                                                        <label class="form-label">Search Program</label>
+                                                                        <input type="text" name="search"
+                                                                            class="form-control"
+                                                                            placeholder="Search by program name"
+                                                                            value="<%= filters && filters.search ? filters.search : '' %>">
+                                                                    </div>
+
+                                                                    <div class="col-lg-2">
+                                                                        <label class="form-label">Sport</label>
+                                                                        <select name="sport" class="form-select">
+                                                                            <option value="">All Sports</option>
+
+                                                                            <% ["FOOTBALL", "CRICKET" , "BASKETBALL"
+                                                                                , "BADMINTON" , "TENNIS" , "SWIMMING"
+                                                                                , "RELAY RACE" ].forEach(function(sport)
+                                                                                { %>
+                                                                                <option value="<%= sport %>" <%=filters
+                                                                                    && filters.sport===sport
+                                                                                    ? "selected" : "" %>
+                                                                                    >
+                                                                                    <%= sport %>
+                                                                                </option>
+                                                                                <% }); %>
+                                                                        </select>
+                                                                    </div>
+
+                                                                    <div class="col-lg-2">
+                                                                        <label class="form-label">Level</label>
+                                                                        <select name="level" class="form-select">
+                                                                            <option value="">All Levels</option>
+
+                                                                            <% ["BEGINNER", "INTERMEDIATE" , "ADVANCED"
+                                                                                ].forEach(function(level) { %>
+                                                                                <option value="<%= level %>" <%=filters
+                                                                                    && filters.level===level
+                                                                                    ? "selected" : "" %>
+                                                                                    >
+                                                                                    <%= level %>
+                                                                                </option>
+                                                                                <% }); %>
+                                                                        </select>
+                                                                    </div>
+
+                                                                    <% if (user && (user.role==="ADMIN" ||
+                                                                        user.role==="MANAGER" )) { %>
+                                                                        <div class="col-lg-2">
+                                                                            <label class="form-label">Status</label>
+                                                                            <select name="status" class="form-select">
+                                                                                <option value="">All Statuses</option>
+
+                                                                                <% ["PENDING", "ACTIVE" , "COMPLETED"
+                                                                                    , "CANCELLED" , "REJECTED"
+                                                                                    ].forEach(function(status) { %>
+                                                                                    <option value="<%= status %>"
+                                                                                        <%=filters &&
+                                                                                        filters.status===status
+                                                                                        ? "selected" : "" %>
+                                                                                        >
+                                                                                        <%= status %>
+                                                                                    </option>
+                                                                                    <% }); %>
+                                                                            </select>
+                                                                        </div>
+                                                                        <% } %>
+
+                                                                            <div class="col-lg-2 d-flex gap-2">
+                                                                                <button type="submit"
+                                                                                    class="btn btn-primary">
+                                                                                    Filter
+                                                                                </button>
+
+                                                                                <a href="/training/programs"
+                                                                                    class="btn btn-outline-secondary">
+                                                                                    Reset
+                                                                                </a>
+                                                                            </div>
+
+                                                                </form>
+                                                            </div>
+                                                        </div>
+
+                                                        <!-- Program Cards -->
+                                                        <div class="row g-3">
+
+                                                            <% if (programs && programs.length> 0) { %>
+
+                                                                <% programs.forEach(function(program) { %>
+
+                                                                    <div class="col-xl-4 col-md-6">
+
+                                                                        <div class="card border-0 shadow-sm h-100">
+                                                                            <div class="card-body p-4">
+
+                                                                                <div
+                                                                                    class="d-flex justify-content-between align-items-center mb-3">
+
+                                                                                    <span class="badge bg-primary">
+                                                                                        <%= program.sport || "SPORT" %>
+                                                                                    </span>
+
+                                                                                    <span class="badge
+                                            <%= program.status === "ACTIVE" ? "bg-success" :
+                                                                                        program.status==="PENDING"
+                                                                                        ? "bg-warning text-dark" :
+                                                                                        program.status==="REJECTED"
+                                                                                        ? "bg-danger" : "bg-secondary"
+                                                                                        %>">
+                                                                                        <%= program.status || "UNKNOWN"
+                                                                                            %>
+                                                                                    </span>
+
+                                                                                </div>
+
+                                                                                <h5 class="fw-bold mb-2">
+                                                                                    <%= program.name
+                                                                                        || "Untitled Program" %>
+                                                                                </h5>
+
+                                                                                <p class="text-muted small">
+                                                                                    <%= program.description
+                                                                                        || "No description available."
+                                                                                        %>
+                                                                                </p>
+
+                                                                                <div class="small mb-2">
+                                                                                    <i class="bi bi-building me-2"></i>
+                                                                                    <%= program.academy &&
+                                                                                        program.academy.name ?
+                                                                                        program.academy.name
+                                                                                        : "Academy unavailable" %>
+                                                                                </div>
+
+                                                                                <div class="small mb-2">
+                                                                                    <i class="bi bi-bar-chart me-2"></i>
+                                                                                    <%= program.level || "Not specified"
+                                                                                        %>
+                                                                                </div>
+
+                                                                                <div class="small mb-2">
+                                                                                    <i class="bi bi-calendar3 me-2"></i>
+
+                                                                                    <%= program.startDate ? new
+                                                                                        Date(program.startDate).toLocaleDateString("en-IN")
+                                                                                        : "N/A" %>
+
+                                                                                        -
+
+                                                                                        <%= program.endDate ? new
+                                                                                            Date(program.endDate).toLocaleDateString("en-IN")
+                                                                                            : "N/A" %>
+                                                                                </div>
+
+                                                                                <div class="small mb-3">
+                                                                                    <i
+                                                                                        class="bi bi-person-video3 me-2"></i>
+
+                                                                                    <% if (program.coaches &&
+                                                                                        program.coaches.length> 0) { %>
+                                                                                        <%= program.coaches.map(function(coach)
+                                                                                            { return coach.name;
+                                                                                            }).join(", ") %>
+                                        <% } else { %>
+                                            No coach assigned
+                                        <% } %>
+                                    </div>
+
+                                    <hr>
+
+                                    <div class=" d-flex justify-content-between align-items-center">
+
+                                                                                            <div>
+                                                                                                <small
+                                                                                                    class="text-muted">Maximum
+                                                                                                    Enrollment</small>
+                                                                                                <div class="fw-bold">
+                                                                                                    <%= program.maxEnrollment
+                                                                                                        || 0 %> Players
+                                                                                                </div>
+                                                                                            </div>
+
+                                                                                            <a href="/training/programs/<%= program._id %>"
+                                                                                                class="btn btn-outline-primary btn-sm">
+                                                                                                View Details
+                                                                                            </a>
+
+                                                                                </div>
+
+                                                                            </div>
+                                                                        </div>
+
+                                                                    </div>
+
+                                                                    <% }); %>
+
+                                                                        <% } else { %>
+
+                                                                            <div class="col-12">
+                                                                                <div class="card border-0 shadow-sm">
+                                                                                    <div
+                                                                                        class="card-body text-center py-5">
+
+                                                                                        <i
+                                                                                            class="bi bi-journal-x fs-1 text-muted"></i>
+
+                                                                                        <h5 class="fw-bold mt-3">
+                                                                                            No Training Programs Found
+                                                                                        </h5>
+
+                                                                                        <p class="text-muted mb-0">
+                                                                                            There are currently no
+                                                                                            programs matching your
+                                                                                            filters.
+                                                                                        </p>
+
+                                                                                    </div>
+                                                                                </div>
+                                                                            </div>
+
+                                                                            <% } %>
+
+                                                        </div>
+
+                                                        
+<!-- Pagination -->
+<% if (pagination && pagination.totalPages > 1) { %>
+    <nav class="mt-4">
+        <ul class="pagination justify-content-center">
+            <% for (let p = 1; p <= pagination.totalPages; p++) { %>
+                <li class="page-item <%= p === pagination.page ? 'active' : '' %>">
+                    <a class="page-link"
+                       href="?page=<%= p %>&limit=<%= pagination.limit %>&search=<%= encodeURIComponent((filters && filters.search) || '') %>&sport=<%= encodeURIComponent((filters && filters.sport) || '') %>&level=<%= encodeURIComponent((filters && filters.level) || '') %>&status=<%= encodeURIComponent((filters && filters.status) || '') %>">
+                        <%= p %>
+                    </a>
+                </li>
+            <% } %>
+        </ul>
+    </nav>
+<% } %>
+
+
+                    </div>
+            </main>
+    </div>
+
+    <%- include("../../partials/footer") %>

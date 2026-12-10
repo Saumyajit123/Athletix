@@ -1,0 +1,211 @@
+<%- include("../partials/head", { title, page }) %>
+
+    <div class="dashboard-layout">
+
+        <%- include("../partials/dashboard-sidebar", { user, activePage: "profile" , csrfToken }) %>
+
+            <main class="dashboard-main">
+
+                <%- include("../partials/dashboard-topbar", { user, title: "My Profile" }) %>
+
+                    <div class="dashboard-content">
+
+                        <div class="dashboard-heading">
+                            <div>
+                                <span class="section-kicker">ACCOUNT SETTINGS</span>
+                                <h2>My Profile</h2>
+                                <p>Manage your account information and profile picture.</p>
+                            </div>
+                        </div>
+
+                        <% if (success==="picture-uploaded" ) { %>
+                            <div class="alert alert-success">
+                                Profile picture updated successfully.
+                            </div>
+                            <% } %>
+
+                                <% if (success==="picture-deleted" ) { %>
+                                    <div class="alert alert-success">
+                                        Profile picture deleted successfully.
+                                    </div>
+                                    <% } %>
+
+                                        <div class="row g-4">
+
+                                            <!-- Profile Picture -->
+                                            <div class="col-lg-4">
+
+                                                <div class="dashboard-card profile-picture-card">
+
+                                                    <% if (user.profileImage && user.profileImage.url) { %>
+
+                                                        <img src="<%= user.profileImage.url %>"
+                                                            class="profile-large-avatar" alt="Profile picture">
+
+                                                        <% } else { %>
+
+                                                            <div class="profile-large-placeholder">
+                                                                <%= user.name ? user.name.charAt(0).toUpperCase() : "U"
+                                                                    %>
+                                                            </div>
+
+                                                            <% } %>
+
+                                                                <h4>
+                                                                    <%= user.name %>
+                                                                </h4>
+
+                                                                <span class="role-badge">
+                                                                    <%= user.role %>
+                                                                </span>
+
+                                                                <!-- Upload Profile Picture -->
+                                                                <form action="/profile/upload-picture" method="POST"
+                                                                    enctype="multipart/form-data" class="mt-4">
+
+                                                                    <input type="hidden" name="_csrf"
+                                                                        value="<%= csrfToken %>">
+
+                                                                    <label class="form-label">
+                                                                        Change profile picture
+                                                                    </label>
+
+                                                                    <input type="file" name="profilePicture"
+                                                                        class="form-control"
+                                                                        accept="image/png,image/jpeg,image/webp"
+                                                                        required>
+
+                                                                    <button class="btn btn-primary-custom w-100 mt-3"
+                                                                        type="submit">
+                                                                        <i class="bi bi-cloud-upload me-2"></i>
+                                                                        Upload Picture
+                                                                    </button>
+
+                                                                </form>
+
+                                                                <!-- Delete Profile Picture -->
+                                                                <% if (user.profileImage && user.profileImage.url) { %>
+
+                                                                    <form action="/profile/delete-picture" method="POST"
+                                                                        class="mt-2"
+                                                                        onsubmit="return confirm('Delete your profile picture?')">
+
+                                                                        <input type="hidden" name="_csrf"
+                                                                            value="<%= csrfToken %>">
+
+                                                                        <button class="btn btn-outline-danger w-100"
+                                                                            type="submit">
+                                                                            <i class="bi bi-trash me-2"></i>
+                                                                            Delete Picture
+                                                                        </button>
+
+                                                                    </form>
+
+                                                                    <% } %>
+
+                                                                        <hr class="my-4">
+
+                                                                        <!-- Profile Logout -->
+                                                                        <form action="/logout" method="POST">
+
+                                                                            <input type="hidden" name="_csrf"
+                                                                                value="<%= csrfToken %>">
+
+                                                                            <button type="submit"
+                                                                                class="btn btn-danger w-100"
+                                                                                onclick="return confirm('Are you sure you want to logout?')">
+                                                                                <i
+                                                                                    class="bi bi-box-arrow-right me-2"></i>
+                                                                                Logout
+                                                                            </button>
+
+                                                                        </form>
+
+                                                </div>
+
+                                            </div>
+
+                                            <!-- Personal Information -->
+                                            <div class="col-lg-8">
+
+                                                <div class="dashboard-card">
+
+                                                    <div class="card-heading">
+                                                        <div>
+                                                            <h5>Personal Information</h5>
+                                                            <p>Your registered account details</p>
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="profile-details-grid">
+
+                                                        <div>
+                                                            <label>Full Name</label>
+                                                            <strong>
+                                                                <%= user.name || "—" %>
+                                                            </strong>
+                                                        </div>
+
+                                                        <div>
+                                                            <label>Email Address</label>
+                                                            <strong>
+                                                                <%= user.email || "—" %>
+                                                            </strong>
+                                                        </div>
+
+                                                        <div>
+                                                            <label>Phone Number</label>
+                                                            <strong>
+                                                                <%= user.phone || "—" %>
+                                                            </strong>
+                                                        </div>
+
+                                                        <div>
+                                                            <label>Role</label>
+                                                            <strong>
+                                                                <%= user.role || "—" %>
+                                                            </strong>
+                                                        </div>
+
+                                                        <div>
+                                                            <label>Account Status</label>
+                                                            <strong>
+                                                                <%= user.accountStatus || "—" %>
+                                                            </strong>
+                                                        </div>
+
+                                                        <div>
+                                                            <label>Approval Status</label>
+                                                            <strong>
+                                                                <%= user.approvalStatus || "—" %>
+                                                            </strong>
+                                                        </div>
+
+                                                        <div class="profile-full-width">
+                                                            <label>Sports</label>
+                                                            <strong>
+                                                                <%= Array.isArray(user.sports) ? user.sports.join(", ")
+                                        : (user.sports || " Not specified") %>
+                                                            </strong>
+                                                        </div>
+
+                                                    </div>
+
+                                                </div>
+
+                                            </div>
+
+                                        </div>
+
+                    </div>
+
+            </main>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/main.js"></script>
+
+    </body>
+
+    </html>

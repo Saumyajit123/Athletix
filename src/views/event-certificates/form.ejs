@@ -1,0 +1,106 @@
+
+<%- include("../partials/head", { title, page: activePage }) %>
+<%- include("../partials/dashboard-sidebar", { user, activePage, csrfToken }) %>
+
+<div class="dashboard-layout">
+    <main class="dashboard-main">
+        <%- include("../partials/dashboard-topbar", { user, title }) %>
+
+        <section class="dashboard-content">
+            <div class="container-fluid py-4">
+
+                <% if (errorMessages && errorMessages.length) { %>
+                    <% errorMessages.forEach(message => { %>
+                        <div class="alert alert-danger"><%= message %></div>
+                    <% }) %>
+                <% } %>
+
+                <div class="mb-4">
+                    <h3 class="fw-bold mb-1">Issue Event Certificate</h3>
+                    <p class="text-muted mb-0">Only players with approved registrations for completed events are eligible.</p>
+                </div>
+
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-4">
+                        <form method="POST" action="/event-certificates/create">
+
+                            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+                            <div class="row g-3">
+
+                                <div class="col-md-12">
+                                    <label class="form-label">Completed Event *</label>
+                                    <select name="eventId" class="form-select" required
+                                        onchange="window.location.href='/event-certificates/create?eventId='+this.value">
+                                        <option value="">Select Event</option>
+                                        <% (events || []).forEach(event => { %>
+                                            <option value="<%= event._id %>"
+                                                <%= selectedEvent && String(selectedEvent._id) === String(event._id) ? "selected" : "" %>>
+                                                <%= event.name %> — <%= event.sport %>
+                                                (<%= event.academy?.name || "Academy" %>)
+                                            </option>
+                                        <% }) %>
+                                    </select>
+                                    <small class="text-muted">Selecting an event loads its approved participants.</small>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label">Eligible Player *</label>
+                                    <select name="playerId" class="form-select" required
+                                        <%= selectedEvent ? "" : "disabled" %>>
+                                        <option value="">Select Player</option>
+                                        <% (eligiblePlayers || []).forEach(player => { %>
+                                            <option value="<%= player._id %>">
+                                                <%= player.name %> <%= player.email ? "(" + player.email + ")" : "" %>
+                                            </option>
+                                        <% }) %>
+                                    </select>
+                                    <% if (selectedEvent && !eligiblePlayers.length) { %>
+                                        <small class="text-danger">No approved registrations were found for this event.</small>
+                                    <% } %>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label">Certificate Type *</label>
+                                    <select name="certificateType" class="form-select" required>
+                                        <option value="">Select Type</option>
+                                        <option value="PARTICIPATION">Participation</option>
+                                        <option value="WINNER">Winner</option>
+                                        <option value="RUNNER_UP">Runner Up</option>
+                                        <option value="SPECIAL_ACHIEVEMENT">Special Achievement</option>
+                                    </select>
+                                </div>
+
+                                <div class="col-md-12">
+                                    <label class="form-label">Certificate Title *</label>
+                                    <input type="text" name="title" class="form-control"
+                                        minlength="3" maxlength="150" required
+                                        placeholder="e.g. Certificate of Participation">
+                                </div>
+
+                                <div class="col-md-12">
+                                    <label class="form-label">Description</label>
+                                    <textarea name="description" class="form-control"
+                                        rows="4" maxlength="1000"
+                                        placeholder="Enter certificate details (optional)"></textarea>
+                                </div>
+
+                                <div class="col-12 d-flex gap-2 mt-4">
+                                    <button type="submit" class="btn btn-primary"
+                                        <%= selectedEvent && eligiblePlayers.length ? "" : "disabled" %>>
+                                        <i class="bi bi-award me-1"></i> Issue Certificate
+                                    </button>
+                                    <a href="/event-certificates" class="btn btn-outline-secondary">Cancel</a>
+                                </div>
+
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <%- include("../partials/footer") %>
+    </main>
+</div>

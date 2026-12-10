@@ -1,0 +1,226 @@
+<%- include("../partials/head", { title, page }) %>
+
+    <div class="dashboard-layout">
+        <%- include("../partials/dashboard-sidebar", { user, activePage }) %>
+
+            <main class="dashboard-main">
+                <%- include("../partials/dashboard-topbar", { user, title: "Manager Dashboard" }) %>
+
+                    <% const players=dashboard.players || 0; const coaches=dashboard.coaches || 0; const
+                        teams=dashboard.teams || 0; const tournaments=dashboard.tournaments || 0; const
+                        pendingApprovals=dashboard.pendingApprovals || 0; const recentPlayers=dashboard.recentPlayers ||
+                        []; %>
+
+                        <div class="dashboard-content">
+
+                            <div class="dashboard-heading">
+                                <div>
+                                    <span class="section-kicker">MANAGEMENT OVERVIEW</span>
+                                    <h2>Welcome, <%= user.name %> 👋</h2>
+                                    <p>Manage your players, coaches, teams and tournaments.</p>
+                                </div>
+                            </div>
+
+                            <div class="row g-3">
+                                <div class="col-sm-6 col-xl-3">
+                                    <div class="stat-card">
+                                        <div class="stat-icon purple"><i class="bi bi-people"></i></div>
+                                        <span>Players</span>
+                                        <h3>
+                                            <%= players %>
+                                        </h3>
+                                        <small>Under your management</small>
+                                    </div>
+                                </div>
+
+                                <div class="col-sm-6 col-xl-3">
+                                    <div class="stat-card">
+                                        <div class="stat-icon blue"><i class="bi bi-person-video3"></i></div>
+                                        <span>Coaches</span>
+                                        <h3>
+                                            <%= coaches %>
+                                        </h3>
+                                        <small>Assigned coaches</small>
+                                    </div>
+                                </div>
+
+                                <div class="col-sm-6 col-xl-3">
+                                    <div class="stat-card">
+                                        <div class="stat-icon orange"><i class="bi bi-people-fill"></i></div>
+                                        <span>Teams</span>
+                                        <h3>
+                                            <%= teams %>
+                                        </h3>
+                                        <small>Managed teams</small>
+                                    </div>
+                                </div>
+
+                                <div class="col-sm-6 col-xl-3">
+                                    <div class="stat-card">
+                                        <div class="stat-icon green"><i class="bi bi-trophy"></i></div>
+                                        <span>Tournaments</span>
+                                        <h3>
+                                            <%= tournaments %>
+                                        </h3>
+                                        <small>Created tournaments</small>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row g-3 mt-1">
+                                <div class="col-xl-8">
+                                    <div class="dashboard-card">
+                                        <div class="card-heading">
+                                            <div>
+                                                <h5>Match Overview</h5>
+                                                <p>Upcoming and completed matches</p>
+                                            </div>
+                                        </div>
+                                        <div class="chart-container">
+                                            <canvas id="managerMatchChart"></canvas>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-xl-4">
+                                    <div class="dashboard-card">
+                                        <div class="card-heading">
+                                            <div>
+                                                <h5>Pending Approvals</h5>
+                                                <p>Users waiting for your review</p>
+                                            </div>
+                                        </div>
+                                        <div class="approval-count">
+                                            <i class="bi bi-hourglass-split"></i>
+                                            <h2>
+                                                <%= pendingApprovals %>
+                                            </h2>
+                                            <span>Pending requests</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row g-3 mt-1">
+                                <div class="col-md-4">
+                                    <div class="mini-stat-card">
+                                        <span>Total Matches</span>
+                                        <h3>
+                                            <%= dashboard.matches || 0 %>
+                                        </h3>
+                                        <small>Across your tournaments</small>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <div class="mini-stat-card">
+                                        <span>Upcoming Matches</span>
+                                        <h3>
+                                            <%= dashboard.upcomingMatches || 0 %>
+                                        </h3>
+                                        <small>Scheduled matches</small>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <div class="mini-stat-card">
+                                        <span>Completed Matches</span>
+                                        <h3>
+                                            <%= dashboard.completedMatches || 0 %>
+                                        </h3>
+                                        <small>Finished matches</small>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="dashboard-card recent-players-card">
+                                <div class="dashboard-card-header">
+                                    <div>
+                                        <h5>Recently Registered Players</h5>
+                                        <p>Latest players registered under your management</p>
+                                    </div>
+
+                                    <a href="/users" class="btn btn-sm btn-outline-primary">
+                                        View All
+                                    </a>
+                                </div>
+
+                                <div class="table-responsive">
+                                    <table class="table dashboard-table align-middle recent-players-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Player</th>
+                                                <th>Email</th>
+                                                <th>Sport</th>
+                                                <th>Status</th>
+                                                <th>Joined</th>
+                                            </tr>
+                                        </thead>
+
+                                        <tbody>
+                                            <% if (dashboard.recentPlayers && dashboard.recentPlayers.length) { %>
+                                                <% dashboard.recentPlayers.forEach(player=> { %>
+                                                    <tr>
+                                                        <td>
+                                                            <div class="table-user">
+                                                                <img src="<%= player.profileImage?.url || '/images/default-avatar.png' %>"
+                                                                    alt="<%= player.name %>" class="table-user-avatar">
+
+                                                                <span>
+                                                                    <%= player.name %>
+                                                                </span>
+                                                            </div>
+                                                        </td>
+
+                                                        <td>
+                                                            <%= player.email %>
+                                                        </td>
+
+                                                        <td>
+                                                            <%= Array.isArray(player.sports) ? player.sports.join(", ")
+                  : player.sports || " N/A" %>
+                                                        </td>
+
+                                                        <td>
+                                                            <span
+                                                                class="status-badge <%= player.approvalStatus === 'APPROVED' ? 'status-approved' : 'status-pending' %>">
+                                                                <%= player.approvalStatus || "PENDING" %>
+                                                            </span>
+                                                        </td>
+
+                                                        <td>
+                                                            <%= player.createdAt ? new
+                                                                Date(player.createdAt).toLocaleDateString() : "N/A" %>
+                                                        </td>
+                                                    </tr>
+                                                    <% }) %>
+                                                        <% } else { %>
+                                                            <tr>
+                                                                <td colspan="5" class="text-center empty-table-message">
+                                                                    No recently registered players found.
+                                                                </td>
+                                                            </tr>
+                                                            <% } %>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                        </div>
+            </main>
+    </div>
+
+    <script type="application/json" id="dashboard-data"><%- JSON.stringify({
+    managerMatches: [
+        dashboard.upcomingMatches || 0,
+        dashboard.completedMatches || 0
+    ]
+}).replace(/</g, "\\u003c") %></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="/js/main.js"></script>
+    <script src="/js/dashboard.js"></script>
+    </body>
+
+    </html>

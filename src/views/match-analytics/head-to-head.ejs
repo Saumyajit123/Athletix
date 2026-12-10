@@ -1,0 +1,191 @@
+
+<%- include("../partials/head", { title, page }) %>
+<%- include("../partials/dashboard-sidebar", { user, activePage, csrfToken }) %>
+
+<div class="dashboard-layout">
+    <main class="dashboard-main">
+        <%- include("../partials/dashboard-topbar", { user, title }) %>
+
+        <section class="dashboard-content">
+            <div class="container-fluid py-4">
+
+                <a href="/match-analytics" class="text-decoration-none text-muted">
+                    <i class="bi bi-arrow-left me-1"></i> Back to Match Analytics
+                </a>
+
+                <div class="mt-3 mb-4">
+                    <h2 class="fw-bold mb-1">Head-to-Head Comparison</h2>
+                    <p class="text-muted mb-0">
+                        Compare completed matches between two teams.
+                    </p>
+                </div>
+
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-body">
+
+                        <form method="GET" action="/match-analytics/head-to-head" class="row g-3 align-items-end">
+
+                            <div class="col-md-5">
+                                <label for="teamAId" class="form-label">First Team</label>
+
+                                <select name="teamAId" id="teamAId" class="form-select" required>
+                                    <option value="">Select first team</option>
+
+                                    <% teams.forEach(team => { %>
+                                        <option
+                                            value="<%= team._id %>"
+                                            <%= String(selectedTeamA) === String(team._id) ? "selected" : "" %>
+                                        >
+                                            <%= team.name %> — <%= team.sport %>
+                                        </option>
+                                    <% }) %>
+                                </select>
+                            </div>
+
+                            <div class="col-md-5">
+                                <label for="teamBId" class="form-label">Second Team</label>
+
+                                <select name="teamBId" id="teamBId" class="form-select" required>
+                                    <option value="">Select second team</option>
+
+                                    <% teams.forEach(team => { %>
+                                        <option
+                                            value="<%= team._id %>"
+                                            <%= String(selectedTeamB) === String(team._id) ? "selected" : "" %>
+                                        >
+                                            <%= team.name %> — <%= team.sport %>
+                                        </option>
+                                    <% }) %>
+                                </select>
+                            </div>
+
+                            <div class="col-md-2">
+                                <button type="submit" class="btn btn-primary w-100">
+                                    Compare
+                                </button>
+                            </div>
+
+                        </form>
+                    </div>
+                </div>
+
+                <% if (comparison) { %>
+
+                    <div class="row g-3 mb-4">
+
+                        <div class="col-md-4">
+                            <div class="card border-0 shadow-sm h-100 text-center">
+                                <div class="card-body">
+                                    <h5 class="fw-bold"><%= comparison.teamA.name %></h5>
+                                    <div class="display-4 fw-bold text-success">
+                                        <%= comparison.teamAWins %>
+                                    </div>
+                                    <p class="text-muted mb-0">Wins</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="card border-0 shadow-sm h-100 text-center">
+                                <div class="card-body">
+                                    <h5 class="fw-bold">Total Meetings</h5>
+                                    <div class="display-4 fw-bold">
+                                        <%= comparison.totalMatches %>
+                                    </div>
+                                    <p class="text-muted mb-0">
+                                        <%= comparison.draws %> Draws
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="card border-0 shadow-sm h-100 text-center">
+                                <div class="card-body">
+                                    <h5 class="fw-bold"><%= comparison.teamB.name %></h5>
+                                    <div class="display-4 fw-bold text-primary">
+                                        <%= comparison.teamBWins %>
+                                    </div>
+                                    <p class="text-muted mb-0">Wins</p>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-header bg-white py-3">
+                            <h5 class="mb-0 fw-semibold">Previous Meetings</h5>
+                        </div>
+
+                        <div class="card-body">
+
+                            <% if (comparison.matches.length) { %>
+
+                                <div class="table-responsive">
+                                    <table class="table table-hover align-middle">
+
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>Date</th>
+                                                <th>Match</th>
+                                                <th>Score</th>
+                                                <th>Winner</th>
+                                            </tr>
+                                        </thead>
+
+                                        <tbody>
+                                            <% comparison.matches.forEach(match => {
+                                                const winnerId = String(match.winnerTeamId || "");
+                                                const winnerName =
+                                                    winnerId === String(comparison.teamA._id)
+                                                        ? comparison.teamA.name
+                                                        : winnerId === String(comparison.teamB._id)
+                                                            ? comparison.teamB.name
+                                                            : "Draw";
+                                            %>
+                                                <tr>
+                                                    <td>
+                                                        <%= match.scheduledAt
+                                                            ? new Date(match.scheduledAt).toLocaleDateString()
+                                                            : "—" %>
+                                                    </td>
+
+                                                    <td>
+                                                        <%= match.teamA?.name || "Team A" %>
+                                                        vs
+                                                        <%= match.teamB?.name || "Team B" %>
+                                                    </td>
+
+                                                    <td>
+                                                        <%= match.scoreA ?? "—" %> :
+                                                        <%= match.scoreB ?? "—" %>
+                                                    </td>
+
+                                                    <td><strong><%= winnerName %></strong></td>
+                                                </tr>
+                                            <% }) %>
+                                        </tbody>
+
+                                    </table>
+                                </div>
+
+                            <% } else { %>
+
+                                <p class="text-muted text-center py-4 mb-0">
+                                    These teams have no completed matches against each other yet.
+                                </p>
+
+                            <% } %>
+
+                        </div>
+                    </div>
+
+                <% } %>
+
+            </div>
+        </section>
+
+        <%- include("../partials/footer") %>
+    </main>
+</div>

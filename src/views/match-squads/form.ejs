@@ -1,0 +1,499 @@
+
+<%- include("../partials/head", {
+    title: title || (squad ? "Edit Match Squad" : "Create Match Squad"),
+    page: "match-squads"
+}) %>
+
+<%- include("../partials/dashboard-sidebar", {
+    user,
+    activePage: "match-squads",
+    csrfToken
+}) %>
+
+<div class="dashboard-layout">
+    <main class="dashboard-main">
+
+        <%- include("../partials/dashboard-topbar", {
+            user,
+            title: title || (squad ? "Edit Match Squad" : "Create Match Squad")
+        }) %>
+
+        <div class="dashboard-content">
+            <div class="container-fluid py-4">
+
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+                    <div>
+                        <h2 class="fw-bold mb-1">
+                            <%= squad ? "Edit Match Squad" : "Create Match Squad" %>
+                        </h2>
+                        <p class="text-muted mb-0">
+                            Select eligible players and configure your match squad.
+                        </p>
+                    </div>
+
+                    <a href="/match-squads" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left me-1"></i> Back to Squads
+                    </a>
+                </div>
+
+                <% if (success && success.length) { %>
+                    <div class="alert alert-success alert-dismissible fade show">
+                        <%= success[0] %>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                <% } %>
+
+                <% if (error && error.length) { %>
+                    <div class="alert alert-danger alert-dismissible fade show">
+                        <%= error[0] %>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                <% } %>
+
+                <form
+                    id="squadForm"
+                    method="POST"
+                    action="<%= formAction %>"
+                    data-is-edit="<%= squad ? 'true' : 'false' %>"
+                >
+
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+                    <!-- Match and Team -->
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-header bg-white py-3">
+                            <h5 class="mb-0 fw-semibold">
+                                <i class="bi bi-calendar-event me-2"></i>
+                                Match Information
+                            </h5>
+                        </div>
+
+                        <div class="card-body">
+                            <div class="row g-3">
+
+                                <div class="col-md-6">
+                                    <label for="matchId" class="form-label">
+                                        Match <span class="text-danger">*</span>
+                                    </label>
+
+                                    <select
+                                        name="matchId"
+                                        id="matchId"
+                                        class="form-select"
+                                        required
+                                        <%= squad ? "disabled" : "" %>
+                                    >
+                                        <option value="">Select Match</option>
+
+                                        <% (matches || []).forEach(match => { %>
+                                            <option
+                                                value="<%= match._id %>"
+                                                <%= squad && String(squad.matchId?._id || squad.matchId) === String(match._id) ? "selected" : "" %>
+                                            >
+                                                <%= match.title || match.name || ("Match - " + String(match._id).slice(-6)) %>
+                                            </option>
+                                        <% }) %>
+                                    </select>
+
+                                    <% if (squad) { %>
+                                        <input
+                                            type="hidden"
+                                            name="matchId"
+                                            value="<%= squad.matchId?._id || squad.matchId %>"
+                                        >
+                                    <% } %>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label for="teamId" class="form-label">
+                                        Team <span class="text-danger">*</span>
+                                    </label>
+
+                                    <select
+                                        name="teamId"
+                                        id="teamId"
+                                        class="form-select"
+                                        required
+                                        <%= squad ? "disabled" : "" %>
+                                    >
+                                        <option value="">Select Team</option>
+
+                                        <% (teams || []).forEach(team => { %>
+                                            <option
+                                                value="<%= team._id %>"
+                                                <%= squad && String(squad.teamId?._id || squad.teamId) === String(team._id) ? "selected" : "" %>
+                                            >
+                                                <%= team.name || team.teamName || "Team" %>
+                                            </option>
+                                        <% }) %>
+                                    </select>
+
+                                    <% if (squad) { %>
+                                        <input
+                                            type="hidden"
+                                            name="teamId"
+                                            value="<%= squad.teamId?._id || squad.teamId %>"
+                                        >
+                                    <% } %>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Player Selection -->
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                            <h5 class="mb-0 fw-semibold">
+                                <i class="bi bi-people me-2"></i>
+                                Squad Players
+                            </h5>
+
+                            <span class="badge bg-primary" id="playerCount">
+                                <%= squad && squad.players ? squad.players.length : 0 %> Selected
+                            </span>
+                        </div>
+
+                        <div class="card-body">
+
+                            <div
+                                id="availabilityMessage"
+                                class="alert alert-info"
+                            >
+                                <%= squad
+                                    ? "Editing the existing draft squad."
+                                    : "Select a match and team to load eligible players."
+                                %>
+                            </div>
+
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Player</th>
+                                            <th>Position</th>
+                                            <th>Starting</th>
+                                            <th>Captain</th>
+                                            <th>Jersey Number</th>
+                                        </tr>
+                                    </thead>
+
+                                    <tbody id="availablePlayersBody">
+
+                                        <% if (squad && squad.players && squad.players.length) { %>
+
+                                            <% squad.players.forEach((item, index) => {
+                                                const player = item.player || item.playerDoc || {};
+                                                const playerId = player._id || item.playerId?._id || item.playerId;
+                                            %>
+
+                                                <tr>
+                                                    <td>
+                                                        <input
+                                                            type="hidden"
+                                                            name="players[<%= index %>][playerId]"
+                                                            value="<%= playerId %>"
+                                                        >
+
+                                                        <strong>
+                                                            <%= player.name || item.playerName || "Player" %>
+                                                        </strong>
+                                                    </td>
+
+                                                    <td>
+                                                        <input
+                                                            type="text"
+                                                            class="form-control"
+                                                            name="players[<%= index %>][position]"
+                                                            maxlength="50"
+                                                            value="<%= item.position || "" %>"
+                                                        >
+                                                    </td>
+
+                                                    <td>
+                                                        <input
+                                                            type="checkbox"
+                                                            name="players[<%= index %>][isStarting]"
+                                                            <%= item.isStarting ? "checked" : "" %>
+                                                        >
+                                                    </td>
+
+                                                    <td>
+                                                        <input
+                                                            type="checkbox"
+                                                            class="captain-checkbox"
+                                                            name="players[<%= index %>][isCaptain]"
+                                                            <%= item.isCaptain ? "checked" : "" %>
+                                                        >
+                                                    </td>
+
+                                                    <td>
+                                                        <input
+                                                            type="number"
+                                                            min="1"
+                                                            class="form-control"
+                                                            name="players[<%= index %>][jerseyNumber]"
+                                                            value="<%= item.jerseyNumber ?? "" %>"
+                                                        >
+                                                    </td>
+                                                </tr>
+
+                                            <% }) %>
+
+                                        <% } else { %>
+
+                                            <tr>
+                                                <td colspan="5" class="text-center text-muted py-4">
+                                                    No players loaded. Select a match and team.
+                                                </td>
+                                            </tr>
+
+                                        <% } %>
+
+                                    </tbody>
+                                </table>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- Squad Notes -->
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-header bg-white py-3">
+                            <h5 class="mb-0 fw-semibold">
+                                <i class="bi bi-card-text me-2"></i>
+                                Squad Notes
+                            </h5>
+                        </div>
+
+                        <div class="card-body">
+                            <label for="squadNotes" class="form-label">
+                                Notes
+                            </label>
+
+                            <textarea
+                                name="squadNotes"
+                                id="squadNotes"
+                                class="form-control"
+                                rows="4"
+                                maxlength="3000"
+                                placeholder="Enter any additional squad notes..."
+                            ><%= squad ? (squad.squadNotes || "") : "" %></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="d-flex flex-wrap justify-content-end gap-2 mb-4">
+
+                        <a href="/match-squads" class="btn btn-light border">
+                            Cancel
+                        </a>
+
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save me-1"></i>
+                            <%= squad ? "Update Draft Squad" : "Create Draft Squad" %>
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+
+        <%- include("../partials/footer") %>
+
+    </main>
+</div>
+
+<script>
+(() => {
+    const matchSelect = document.getElementById("matchId");
+    const teamSelect = document.getElementById("teamId");
+    const tbody = document.getElementById("availablePlayersBody");
+    const message = document.getElementById("availabilityMessage");
+    const form = document.getElementById("squadForm");
+    const playerCount = document.getElementById("playerCount");
+
+    // Read edit mode from the HTML data attribute.
+    const isEdit = form.dataset.isEdit === "true";
+
+    function escapeHtml(value) {
+        return String(value ?? "").replace(/[&<>"']/g, char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[char]);
+    }
+
+    function updatePlayerCount() {
+        const count = tbody.querySelectorAll(
+            'input[name$="[playerId]"]'
+        ).length;
+
+        playerCount.textContent = `${count} Selected`;
+    }
+
+    async function loadAvailability() {
+        if (isEdit) return;
+
+        const matchId = matchSelect.value;
+        const teamId = teamSelect.value;
+
+        tbody.innerHTML = "";
+        updatePlayerCount();
+
+        if (!matchId || !teamId) {
+            message.textContent =
+                "Select a match and team to load eligible players.";
+            return;
+        }
+
+        message.textContent = "Loading player availability...";
+
+        try {
+            const response = await fetch(
+                `/match-squads/availability/${encodeURIComponent(matchId)}/${encodeURIComponent(teamId)}`
+            );
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                throw new Error(
+                    result.message || "Unable to load player availability."
+                );
+            }
+
+            const data = result.data;
+
+            message.textContent =
+                `${data.availableCount} eligible of ${data.totalPlayers} team players.`;
+
+            if (!data.availablePlayers || !data.availablePlayers.length) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="text-center text-muted py-4">
+                            No eligible players available.
+                        </td>
+                    </tr>
+                `;
+                updatePlayerCount();
+                return;
+            }
+
+            tbody.innerHTML = data.availablePlayers.map((item, index) => {
+                const player = item.player || {};
+                const id = escapeHtml(player._id || item.playerId);
+                const name = escapeHtml(player.name || "Player");
+
+                return `
+                    <tr>
+                        <td>
+                            <input
+                                type="hidden"
+                                name="players[${index}][playerId]"
+                                value="${id}"
+                            >
+                            <strong>${name}</strong>
+                        </td>
+
+                        <td>
+                            <input
+                                type="text"
+                                class="form-control"
+                                name="players[${index}][position]"
+                                maxlength="50"
+                            >
+                        </td>
+
+                        <td>
+                            <input
+                                type="checkbox"
+                                name="players[${index}][isStarting]"
+                            >
+                        </td>
+
+                        <td>
+                            <input
+                                type="checkbox"
+                                class="captain-checkbox"
+                                name="players[${index}][isCaptain]"
+                            >
+                        </td>
+
+                        <td>
+                            <input
+                                type="number"
+                                min="1"
+                                class="form-control"
+                                name="players[${index}][jerseyNumber]"
+                            >
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+
+            updatePlayerCount();
+
+        } catch (error) {
+            message.textContent = error.message;
+        }
+    }
+
+    if (matchSelect && !isEdit) {
+        matchSelect.addEventListener("change", loadAvailability);
+    }
+
+    if (teamSelect && !isEdit) {
+        teamSelect.addEventListener("change", loadAvailability);
+    }
+
+    form.addEventListener("change", event => {
+        if (
+            event.target.classList.contains("captain-checkbox") &&
+            event.target.checked
+        ) {
+            document.querySelectorAll(".captain-checkbox").forEach(box => {
+                if (box !== event.target) {
+                    box.checked = false;
+                }
+            });
+        }
+
+        updatePlayerCount();
+    });
+
+    form.addEventListener("submit", event => {
+        const players = tbody.querySelectorAll(
+            'input[name$="[playerId]"]'
+        );
+
+        const starting = tbody.querySelectorAll(
+            'input[name$="[isStarting]"]:checked'
+        );
+
+        if (!players.length) {
+            event.preventDefault();
+            alert("Please select at least one eligible player.");
+            return;
+        }
+
+        if (!starting.length) {
+            event.preventDefault();
+            alert("Select at least one starting player.");
+        }
+    });
+
+    updatePlayerCount();
+
+    if (isEdit) {
+        message.textContent = "Editing the existing draft squad.";
+    } else {
+        loadAvailability();
+    }
+})();
+</script>
+</body>
+</html>

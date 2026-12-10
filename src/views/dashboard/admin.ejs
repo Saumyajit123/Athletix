@@ -1,0 +1,200 @@
+<%- include("../partials/head", { title, page }) %>
+
+    <% const users=dashboard.users || {}; const teams=dashboard.teams || {}; const tournaments=dashboard.tournaments ||
+        {}; const matches=dashboard.matches || {}; %>
+
+        <div class="dashboard-layout">
+            <%- include("../partials/dashboard-sidebar", { user, activePage }) %>
+
+                <main class="dashboard-main">
+                    <%- include("../partials/dashboard-topbar", { user, title: "Admin Dashboard" }) %>
+
+                        <div class="dashboard-content">
+
+                            <div class="dashboard-heading">
+                                <div>
+                                    <span class="section-kicker">PLATFORM OVERVIEW</span>
+                                    <h2>Good day, <%= user.name %> 👋</h2>
+                                    <p>Here's what's happening across Athletix.</p>
+                                </div>
+
+                                <span class="dashboard-date">
+                                    <i class="bi bi-calendar3"></i>
+                                    <%= new Date().toLocaleDateString("en-IN", { day: "2-digit" , month: "short" ,
+                                        year: "numeric" }) %>
+                                </span>
+                            </div>
+
+                            <div class="row g-3">
+                                <div class="col-sm-6 col-xl-3">
+                                    <div class="stat-card">
+                                        <div class="stat-icon purple"><i class="bi bi-people"></i></div>
+                                        <span>Total Users</span>
+                                        <h3>
+                                            <%= users.total || 0 %>
+                                        </h3>
+                                        <small>Registered accounts</small>
+                                    </div>
+                                </div>
+
+                                <div class="col-sm-6 col-xl-3">
+                                    <div class="stat-card">
+                                        <div class="stat-icon orange"><i class="bi bi-person-running"></i></div>
+                                        <span>Players</span>
+                                        <h3>
+                                            <%= users.players || 0 %>
+                                        </h3>
+                                        <small>Registered players</small>
+                                    </div>
+                                </div>
+
+                                <div class="col-sm-6 col-xl-3">
+                                    <div class="stat-card">
+                                        <div class="stat-icon blue"><i class="bi bi-person-video3"></i></div>
+                                        <span>Coaches</span>
+                                        <h3>
+                                            <%= users.coaches || 0 %>
+                                        </h3>
+                                        <small>Registered coaches</small>
+                                    </div>
+                                </div>
+
+                                <div class="col-sm-6 col-xl-3">
+                                    <div class="stat-card">
+                                        <div class="stat-icon green"><i class="bi bi-diagram-3"></i></div>
+                                        <span>Managers</span>
+                                        <h3>
+                                            <%= users.managers || 0 %>
+                                        </h3>
+                                        <small>Registered managers</small>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row g-3 mt-1">
+                                <div class="col-xl-8">
+                                    <div class="dashboard-card h-100">
+                                        <div class="card-heading">
+                                            <div>
+                                                <h5>User Distribution</h5>
+                                                <p>Registered users by role</p>
+                                            </div>
+                                        </div>
+                                        <div class="chart-container">
+                                            <canvas id="userDistributionChart"></canvas>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-xl-4">
+                                    <div class="dashboard-card h-100">
+                                        <div class="card-heading">
+                                            <div>
+                                                <h5>Account Status</h5>
+                                                <p>Active and pending accounts</p>
+                                            </div>
+                                        </div>
+                                        <div class="chart-container">
+                                            <canvas id="accountStatusChart"></canvas>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row g-3 mt-1">
+                                <div class="col-xl-6">
+                                    <div class="dashboard-card">
+                                        <div class="card-heading">
+                                            <div>
+                                                <h5>Tournaments</h5>
+                                                <p>Tournament status overview</p>
+                                            </div>
+                                        </div>
+                                        <div class="chart-container chart-small">
+                                            <canvas id="tournamentChart"></canvas>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-xl-6">
+                                    <div class="dashboard-card">
+                                        <div class="card-heading">
+                                            <div>
+                                                <h5>Matches</h5>
+                                                <p>Match status overview</p>
+                                            </div>
+                                        </div>
+                                        <div class="chart-container chart-small">
+                                            <canvas id="matchChart"></canvas>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row g-3 mt-1">
+                                <div class="col-md-4">
+                                    <div class="mini-stat-card">
+                                        <span>Total Teams</span>
+                                        <h3>
+                                            <%= teams.total || 0 %>
+                                        </h3>
+                                        <small>
+                                            <%= teams.active || 0 %> active teams
+                                        </small>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <div class="mini-stat-card">
+                                        <span>Pending Approvals</span>
+                                        <h3>
+                                            <%= users.pendingApprovals || 0 %>
+                                        </h3>
+                                        <small>Require administrator review</small>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <div class="mini-stat-card">
+                                        <span>Total Tournaments</span>
+                                        <h3>
+                                            <%= tournaments.total || 0 %>
+                                        </h3>
+                                        <small>Across the platform</small>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                </main>
+        </div>
+
+        <script type="application/json" id="dashboard-data"><%- JSON.stringify({
+    userDistribution: [
+        users.players || 0,
+        users.coaches || 0,
+        users.managers || 0
+    ],
+    accountStatus: [
+        users.active || 0,
+        users.pendingApprovals || 0
+    ],
+    tournaments: [
+        tournaments.upcoming || 0,
+        tournaments.ongoing || 0,
+        tournaments.completed || 0
+    ],
+    matches: [
+        matches.completed || 0,
+        matches.upcoming || 0,
+        matches.live || 0
+    ]
+}).replace(/</g, "\\u003c") %></script>
+
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <script src="/js/main.js"></script>
+        <script src="/js/dashboard.js"></script>
+        </body>
+
+        </html>

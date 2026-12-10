@@ -1,0 +1,674 @@
+<%- include("../partials/head", { title, page }) %>
+
+    <div class="dashboard-layout">
+
+        <%- include("../partials/dashboard-sidebar", { user, activePage }) %>
+
+            <main class="dashboard-main">
+
+                <%- include("../partials/dashboard-topbar", { user, title: "Player Recommendations" }) %>
+
+                    <div class="container-fluid py-4 recommendation-page">
+
+                        <!-- Header -->
+                        <div class="recommendation-header mb-4">
+                            <div>
+                                <span class="recommendation-eyebrow">
+                                    ATHLETIX TALENT DISCOVERY
+                                </span>
+
+                                <h3 class="fw-bold mt-2 mb-1">
+                                    Player Recommendations
+                                </h3>
+
+                                <p class="text-muted mb-0">
+                                    Discover promising athletes and identify talent
+                                    for your teams.
+                                </p>
+                            </div>
+
+                            <div class="recommendation-header-icon">
+                                <i class="bi bi-stars"></i>
+                            </div>
+                        </div>
+
+                        <!-- Summary Cards -->
+                        <div class="row g-3 mb-4">
+
+                            <div class="col-md-4">
+                                <div class="recommendation-summary-card">
+                                    <div class="recommendation-summary-icon">
+                                        <i class="bi bi-people"></i>
+                                    </div>
+
+                                    <div>
+                                        <small>Available Players</small>
+                                        <h3>
+                                            <%= pagination.total %>
+                                        </h3>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <div class="recommendation-summary-card">
+                                    <div class="recommendation-summary-icon">
+                                        <i class="bi bi-trophy"></i>
+                                    </div>
+
+                                    <div>
+                                        <small>Top Talent Results</small>
+                                        <h3>
+                                            <%= topTalent.length %>
+                                        </h3>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <div class="recommendation-summary-card">
+                                    <div class="recommendation-summary-icon">
+                                        <i class="bi bi-diagram-3"></i>
+                                    </div>
+
+                                    <div>
+                                        <small>Your Active Teams</small>
+                                        <h3>
+                                            <%= teams.length %>
+                                        </h3>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- Filters -->
+                        <div class="card border-0 shadow-sm mb-4">
+                            <div class="card-body p-4">
+
+                                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+
+                                    <h5 class="fw-bold mb-0">
+                                        <i class="bi bi-funnel me-2"></i>
+                                        Discover Players
+                                    </h5>
+
+                                    <a href="/recommendations" class="recommendation-reset">
+                                        <i class="bi bi-arrow-counterclockwise me-1"></i>
+                                        Reset Filters
+                                    </a>
+
+                                </div>
+
+                                <form action="/recommendations" method="GET">
+
+                                    <div class="row g-3">
+
+                                        <div class="col-lg-3 col-md-6">
+
+                                            <label class="form-label">Sport</label>
+
+                                            <select name="sport" class="form-select">
+
+                                                <option value="">All Sports</option>
+
+                                                <% const sports=[ "CRICKET" , "FOOTBALL" , "BADMINTON" , "BASKETBALL"
+                                                    , "TENNIS" , "SWIMMING" , "RELAY RACE" ]; %>
+
+                                                    <% sports.forEach((sport)=> { %>
+
+                                                        <option value="<%= sport %>" <%=filters.sport===sport
+                                                            ? "selected" : "" %>>
+                                                            <%= sport %>
+                                                        </option>
+
+                                                        <% }) %>
+
+                                            </select>
+
+                                        </div>
+
+                                        <div class="col-lg-3 col-md-6">
+
+                                            <label class="form-label">
+                                                Minimum Rating
+                                            </label>
+
+                                            <select name="minRating" class="form-select">
+
+                                                <option value="0">Any Rating</option>
+
+                                                <% [5, 6, 7, 8, 9].forEach((rating)=> { %>
+
+                                                    <option value="<%= rating %>" <%=Number(filters.minRating)===rating
+                                                        ? "selected" : "" %>>
+                                                        <%= rating %>+ Rating
+                                                    </option>
+
+                                                    <% }) %>
+
+                                            </select>
+
+                                        </div>
+
+                                        <div class="col-lg-3 col-md-6">
+
+                                            <label class="form-label">
+                                                Minimum Matches
+                                            </label>
+
+                                            <input type="number" name="minMatches" class="form-control" min="0"
+                                                value="<%= filters.minMatches %>" placeholder="Minimum matches">
+
+                                        </div>
+
+                                        <div class="col-lg-3 col-md-6">
+
+                                            <label class="form-label">Sort By</label>
+
+                                            <select name="sort" class="form-select">
+
+                                                <option value="rating" <%=filters.sort==="rating" ? "selected" : "" %>>
+                                                    Highest Rating
+                                                </option>
+
+                                                <option value="matches" <%=filters.sort==="matches" ? "selected" : "" %>
+                                                    >
+                                                    Most Matches
+                                                </option>
+
+                                                <option value="recent" <%=filters.sort==="recent" ? "selected" : "" %>>
+                                                    Recent Performance
+                                                </option>
+
+                                            </select>
+
+                                        </div>
+
+                                        <div class="col-12 d-flex justify-content-end">
+
+                                            <button type="submit" class="btn btn-primary px-4">
+                                                <i class="bi bi-search me-1"></i>
+                                                Find Players
+                                            </button>
+
+                                        </div>
+
+                                    </div>
+
+                                </form>
+
+                            </div>
+                        </div>
+
+                        <!-- Top Talent -->
+                        <% if (filters.sport) { %>
+
+                            <div class="mb-4">
+
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+
+                                    <div>
+                                        <span class="recommendation-eyebrow">
+                                            TOP PERFORMERS
+                                        </span>
+
+                                        <h5 class="fw-bold mt-1 mb-0">
+                                            Top Talent in <%= filters.sport %>
+                                        </h5>
+                                    </div>
+
+                                    <span class="recommendation-section-icon">
+                                        <i class="bi bi-award"></i>
+                                    </span>
+
+                                </div>
+
+                                <% if (topTalent.length) { %>
+
+                                    <div class="row g-3">
+
+                                        <% topTalent.forEach((player)=> { %>
+
+                                            <div class="col-xl-4 col-md-6">
+
+                                                <div class="talent-card">
+
+                                                    <div class="talent-card-top">
+
+                                                        <span class="talent-rank">
+                                                            #<%= player.rank %>
+                                                        </span>
+
+                                                        <span class="talent-rating">
+                                                            <i class="bi bi-star-fill"></i>
+                                                            <%= Number(player.averageRating || 0).toFixed(2) %>
+                                                        </span>
+
+                                                    </div>
+
+                                                    <div class="talent-player-info">
+
+                                                        <% if (player.playerDetails && player.playerDetails.profileImage
+                                                            && player.playerDetails.profileImage.url) { %>
+
+                                                            <img src="<%= player.playerDetails.profileImage.url %>"
+                                                                alt="<%= player.playerDetails.name %>"
+                                                                class="talent-avatar">
+
+                                                            <% } else { %>
+
+                                                                <div class="talent-avatar talent-avatar-fallback">
+                                                                    <%= player.playerDetails &&
+                                                                        player.playerDetails.name ?
+                                                                        player.playerDetails.name.charAt(0).toUpperCase()
+                                                                        : "P" %>
+                                                                </div>
+
+                                                                <% } %>
+
+                                                                    <div>
+                                                                        <h6>
+                                                                            <%= player.playerDetails.name %>
+                                                                        </h6>
+
+                                                                        <small>
+                                                                            <%= player.sport %>
+                                                                        </small>
+                                                                    </div>
+
+                                                    </div>
+
+                                                    <div class="talent-stats">
+
+                                                        <div>
+                                                            <strong>
+                                                                <%= player.matchesPlayed %>
+                                                            </strong>
+                                                            <small>Matches</small>
+                                                        </div>
+
+                                                        <div>
+                                                            <strong>
+                                                                <%= Number(player.totalRating || 0).toFixed(2) %>
+                                                            </strong>
+                                                            <small>Total Rating</small>
+                                                        </div>
+
+                                                    </div>
+
+                                                    <a href="/recommendations/player/<%= player.playerId %>"
+                                                        class="btn btn-outline-primary btn-sm w-100 mt-3">
+                                                        View Talent Profile
+                                                        <i class="bi bi-arrow-right ms-1"></i>
+                                                    </a>
+
+                                                </div>
+
+                                            </div>
+
+                                            <% }) %>
+
+                                    </div>
+
+                                    <% } else { %>
+
+                                        <div class="recommendation-empty">
+                                            No top talent found for this sport yet.
+                                        </div>
+
+                                        <% } %>
+
+                            </div>
+
+                            <% } %>
+
+                                <!-- Team Suggestions -->
+                                <div class="card border-0 shadow-sm mb-4">
+
+                                    <div class="card-body p-4">
+
+                                        <div class="mb-3">
+
+                                            <span class="recommendation-eyebrow">
+                                                TEAM BUILDING
+                                            </span>
+
+                                            <h5 class="fw-bold mt-1 mb-1">
+                                                Suggested Players for Your Team
+                                            </h5>
+
+                                            <p class="text-muted small mb-0">
+                                                Find suitable athletes who are not already
+                                                members of your selected team.
+                                            </p>
+
+                                        </div>
+
+                                        <form action="/recommendations" method="GET">
+
+                                            <input type="hidden" name="sport" value="<%= filters.sport %>">
+
+                                            <input type="hidden" name="minRating" value="<%= filters.minRating %>">
+
+                                            <input type="hidden" name="minMatches" value="<%= filters.minMatches %>">
+
+                                            <input type="hidden" name="sort" value="<%= filters.sort %>">
+
+                                            <div class="row align-items-end g-3">
+
+                                                <div class="col-lg-9">
+
+                                                    <label class="form-label">
+                                                        Select Your Team
+                                                    </label>
+
+                                                    <select name="teamId" class="form-select" required>
+
+                                                        <option value="">
+                                                            Choose a team
+                                                        </option>
+
+                                                        <% teams.forEach((team)=> { %>
+
+                                                            <option value="<%= team._id %>"
+                                                                <%=filters.teamId===team._id.toString() ? "selected"
+                                                                : "" %>>
+                                                                <%= team.name %> - <%= team.sport %>
+                                                            </option>
+
+                                                            <% }) %>
+
+                                                    </select>
+
+                                                </div>
+
+                                                <div class="col-lg-3">
+
+                                                    <button type="submit" class="btn btn-primary w-100">
+                                                        <i class="bi bi-stars me-1"></i>
+                                                        Find Suggestions
+                                                    </button>
+
+                                                </div>
+
+                                            </div>
+
+                                        </form>
+
+                                        <% if (selectedTeam) { %>
+
+                                            <div class="team-suggestion-result mt-4">
+
+                                                <h6 class="fw-bold mb-3">
+                                                    Suggested Players for
+                                                    <%= selectedTeam.name %>
+                                                </h6>
+
+                                                <% if (suggestedPlayers.length) { %>
+
+                                                    <div class="row g-3">
+
+                                                        <% suggestedPlayers.forEach((player)=> { %>
+
+                                                            <div class="col-lg-6">
+
+                                                                <div class="suggested-player-card">
+
+                                                                    <div>
+
+                                                                        <strong>
+                                                                            <%= player.playerDetails.name %>
+                                                                        </strong>
+
+                                                                        <small>
+                                                                            <%= player.matchesPlayed %> matches
+                                                                                ·
+                                                                                <%= Number(player.averageRating ||
+                                                                                    0).toFixed(2) %> rating
+                                                                        </small>
+
+                                                                    </div>
+
+                                                                    <a href="/recommendations/player/<%= player.playerId %>"
+                                                                        class="btn btn-sm btn-outline-primary">
+                                                                        View Profile
+                                                                    </a>
+
+                                                                </div>
+
+                                                            </div>
+
+                                                            <% }) %>
+
+                                                    </div>
+
+                                                    <% } else { %>
+
+                                                        <div class="recommendation-empty">
+                                                            No suitable players were found for this team.
+                                                            Try lowering the minimum rating or match count.
+                                                        </div>
+
+                                                        <% } %>
+
+                                            </div>
+
+                                            <% } %>
+
+                                    </div>
+
+                                </div>
+
+                                <!-- Player Discovery Table -->
+                                <div class="card border-0 shadow-sm">
+
+                                    <div class="recommendation-table-heading p-4">
+
+                                        <div>
+                                            <h5 class="fw-bold mb-1">
+                                                Player Discovery
+                                            </h5>
+
+                                            <p class="text-muted small mb-0">
+                                                Showing <%= players.length %> of
+                                                    <%= pagination.total %> players
+                                            </p>
+                                        </div>
+
+                                        <span class="recommendation-live-label">
+                                            <span></span>
+                                            Performance Based
+                                        </span>
+
+                                    </div>
+
+                                    <div class="table-responsive">
+
+                                        <table class="table align-middle recommendation-table mb-0">
+
+                                            <thead>
+                                                <tr>
+                                                    <th class="ps-4">Player</th>
+                                                    <th>Sport</th>
+                                                    <th>Matches</th>
+                                                    <th>Average Rating</th>
+                                                    <th>Total Rating</th>
+                                                    <th class="text-end pe-4">Action</th>
+                                                </tr>
+                                            </thead>
+
+                                            <tbody>
+
+                                                <% if (players.length) { %>
+
+                                                    <% players.forEach((player)=> { %>
+
+                                                        <tr>
+
+                                                            <td class="ps-4">
+
+                                                                <div class="d-flex align-items-center gap-3">
+
+                                                                    <% if (player.playerDetails &&
+                                                                        player.playerDetails.profileImage &&
+                                                                        player.playerDetails.profileImage.url) { %>
+
+                                                                        <img src="<%= player.playerDetails.profileImage.url %>"
+                                                                            class="recommendation-player-image"
+                                                                            alt="<%= player.playerDetails.name %>">
+
+                                                                        <% } else { %>
+
+                                                                            <div class="recommendation-player-avatar">
+                                                                                <%= player.playerDetails &&
+                                                                                    player.playerDetails.name ?
+                                                                                    player.playerDetails.name.charAt(0).toUpperCase()
+                                                                                    : "P" %>
+                                                                            </div>
+
+                                                                            <% } %>
+
+                                                                                <div>
+                                                                                    <strong>
+                                                                                        <%= player.playerDetails.name %>
+                                                                                    </strong>
+
+                                                                                    <small class="d-block text-muted">
+                                                                                        <%= player.playerDetails.email
+                                                                                            || "" %>
+                                                                                    </small>
+                                                                                </div>
+
+                                                                </div>
+
+                                                            </td>
+
+                                                            <td>
+                                                                <span class="recommendation-sport">
+                                                                    <%= player.sport %>
+                                                                </span>
+                                                            </td>
+
+                                                            <td>
+                                                                <strong>
+                                                                    <%= player.matchesPlayed %>
+                                                                </strong>
+                                                            </td>
+
+                                                            <td>
+                                                                <span class="recommendation-rating">
+                                                                    <i class="bi bi-star-fill"></i>
+                                                                    <%= Number(player.averageRating || 0).toFixed(2) %>
+                                                                </span>
+                                                            </td>
+
+                                                            <td>
+                                                                <%= Number(player.totalRating || 0).toFixed(2) %>
+                                                            </td>
+
+                                                            <td class="text-end pe-4">
+
+                                                                <a href="/recommendations/player/<%= player.playerId %>"
+                                                                    class="btn btn-sm btn-outline-primary">
+                                                                    View Profile
+                                                                    <i class="bi bi-arrow-right ms-1"></i>
+                                                                </a>
+
+                                                            </td>
+
+                                                        </tr>
+
+                                                        <% }) %>
+
+                                                            <% } else { %>
+
+                                                                <tr>
+                                                                    <td colspan="6" class="text-center py-5">
+
+                                                                        <div class="recommendation-empty-icon mb-3">
+                                                                            <i class="bi bi-search"></i>
+                                                                        </div>
+
+                                                                        <h6 class="fw-bold">
+                                                                            No players found
+                                                                        </h6>
+
+                                                                        <p class="text-muted mb-0">
+                                                                            Try changing your discovery filters.
+                                                                        </p>
+
+                                                                    </td>
+                                                                </tr>
+
+                                                                <% } %>
+
+                                            </tbody>
+
+                                        </table>
+
+                                    </div>
+
+                                    <!-- Pagination -->
+                                    <% if (pagination.totalPages> 1) { %>
+
+                                        <div
+                                            class="d-flex justify-content-between align-items-center flex-wrap gap-3 p-4">
+
+                                            <small class="text-muted">
+                                                Page <%= pagination.page %> of
+                                                    <%= pagination.totalPages %>
+                                            </small>
+
+                                            <nav>
+                                                <ul class="pagination pagination-sm mb-0">
+
+                                                    <li class="page-item <%= pagination.page <= 1 ? 'disabled' : '' %>">
+
+                                                        <a class="page-link"
+                                                            href="/recommendations?page=<%= pagination.page - 1 %>&sport=<%= encodeURIComponent(filters.sport) %>&minRating=<%= filters.minRating %>&minMatches=<%= filters.minMatches %>&sort=<%= filters.sort %>">
+                                                            Previous
+                                                        </a>
+
+                                                    </li>
+
+                                                    <% for (let p=1; p <=pagination.totalPages; p++) { %>
+
+                                                        <li
+                                                            class="page-item <%= p === pagination.page ? 'active' : '' %>">
+
+                                                            <a class="page-link"
+                                                                href="/recommendations?page=<%= p %>&sport=<%= encodeURIComponent(filters.sport) %>&minRating=<%= filters.minRating %>&minMatches=<%= filters.minMatches %>&sort=<%= filters.sort %>">
+                                                                <%= p %>
+                                                            </a>
+
+                                                        </li>
+
+                                                        <% } %>
+
+                                                            <li
+                                                                class="page-item <%= pagination.page >= pagination.totalPages ? 'disabled' : '' %>">
+
+                                                                <a class="page-link"
+                                                                    href="/recommendations?page=<%= pagination.page + 1 %>&sport=<%= encodeURIComponent(filters.sport) %>&minRating=<%= filters.minRating %>&minMatches=<%= filters.minMatches %>&sort=<%= filters.sort %>">
+                                                                    Next
+                                                                </a>
+
+                                                            </li>
+
+                                                </ul>
+                                            </nav>
+
+                                        </div>
+
+                                        <% } %>
+
+                                </div>
+
+                    </div>
+
+            </main>
+
+    </div>
+
+    <%- include("../partials/footer") %>

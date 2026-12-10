@@ -1,0 +1,186 @@
+<%- include("../../partials/head", { title, page }) %>
+
+    <div class="dashboard-layout">
+        <%- include("../../partials/dashboard-sidebar", { user, activePage }) %>
+
+            <main class="dashboard-main">
+                <%- include("../../partials/dashboard-topbar", { user, title }) %>
+
+                    <div class="container-fluid py-4">
+
+                        <a href="/training/programs" class="text-decoration-none">
+                            <i class="bi bi-arrow-left me-1"></i> Back to Programs
+                        </a>
+
+                        <div class="mt-3 mb-4">
+                            <h2 class="fw-bold">Create Training Program</h2>
+                            <p class="text-muted">
+                                Configure the training schedule, sport, academy and coaching staff.
+                            </p>
+                        </div>
+
+                        <form action="<%= formAction %>" method="POST">
+                            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+                            <div class="card border-0 shadow-sm mb-4">
+                                <div class="card-body p-4">
+                                    <h5 class="fw-bold mb-3">Basic Information</h5>
+
+                                    <div class="row g-3">
+
+                                        <div class="col-md-6">
+                                            <label class="form-label">Program Name *</label>
+                                            <input type="text" name="name" class="form-control" required minlength="3"
+                                                maxlength="100" placeholder="Enter program name">
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <label class="form-label">Academy *</label>
+                                            <select name="academyId" class="form-select" required>
+                                                <option value="">Select academy</option>
+                                                <% formData.academies.forEach(academy=> { %>
+                                                    <option value="<%= academy._id %>">
+                                                        <%= academy.name %>
+                                                    </option>
+                                                    <% }) %>
+                                            </select>
+                                        </div>
+
+                                        <div class="col-md-12">
+                                            <label class="form-label">Description</label>
+                                            <textarea name="description" class="form-control" rows="4" maxlength="2000"
+                                                placeholder="Describe the training program..."></textarea>
+                                        </div>
+
+                                        <div class="col-md-4">
+                                            <label class="form-label">Sport *</label>
+                                            <select name="sport" class="form-select" required>
+                                                <option value="">Select sport</option>
+                                                <% ["FOOTBALL","CRICKET","BASKETBALL","BADMINTON","TENNIS","SWIMMING","RELAY RACE"].forEach(s=> { %>
+                                                    <option value="<%= s %>">
+                                                        <%= s %>
+                                                    </option>
+                                                    <% }) %>
+                                            </select>
+                                        </div>
+
+                                        <div class="col-md-4">
+                                            <label class="form-label">Training Level *</label>
+                                            <select name="level" class="form-select" required>
+                                                <option value="">Select level</option>
+                                                <option value="BEGINNER">Beginner</option>
+                                                <option value="INTERMEDIATE">Intermediate</option>
+                                                <option value="ADVANCED">Advanced</option>
+                                            </select>
+                                        </div>
+
+                                        <div class="col-md-4">
+                                            <label class="form-label">Training Venue</label>
+                                            <input type="text" name="venue" class="form-control"
+                                                placeholder="Training ground / venue">
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="card border-0 shadow-sm mb-4">
+                                <div class="card-body p-4">
+                                    <h5 class="fw-bold mb-3">Coaching Staff</h5>
+
+                                    <label class="form-label">Assign Coaches</label>
+
+                                    <select name="coachIds" class="form-select" multiple size="5">
+                                        <% formData.coaches.forEach(coach=> { %>
+                                            <option value="<%= coach._id %>">
+                                                <%= coach.name %> — <%= (coach.sports || []).join(", ") %>
+                                </option>
+                            <% }) %>
+                        </select>
+
+                        <small class=" text-muted">
+                                                        Hold Ctrl (Windows) or Command (Mac) to select multiple coaches.
+                                                        Coaches must be approved and qualified for the selected sport.
+                                                        </small>
+                                </div>
+                            </div>
+
+                            <div class="card border-0 shadow-sm mb-4">
+                                <div class="card-body p-4">
+                                    <h5 class="fw-bold mb-3">Training Schedule</h5>
+
+                                    <div class="row g-3">
+
+                                        <div class="col-md-6">
+                                            <label class="form-label">Start Date *</label>
+                                            <input type="date" name="startDate" class="form-control" required>
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <label class="form-label">End Date *</label>
+                                            <input type="date" name="endDate" class="form-control" required>
+                                        </div>
+
+                                        <div class="col-12">
+                                            <label class="form-label d-block">Training Days *</label>
+
+                                            <div class="d-flex flex-wrap gap-3">
+                                                <%
+                                                    ["MONDAY","TUESDAY","WEDNESDAY","THURSDAY","FRIDAY","SATURDAY","SUNDAY"].forEach(day=>
+                                                    { %>
+                                                    <label class="form-check">
+                                                        <input class="form-check-input" type="checkbox"
+                                                            name="trainingDays" value="<%= day %>">
+                                                        <span class="form-check-label">
+                                                            <%= day.charAt(0) + day.slice(1).toLowerCase() %>
+                                                        </span>
+                                                    </label>
+                                                    <% }) %>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-4">
+                                            <label class="form-label">Sessions Per Week *</label>
+                                            <input type="number" name="sessionsPerWeek" class="form-control" min="1"
+                                                max="7" required>
+                                        </div>
+
+                                        <div class="col-md-4">
+                                            <label class="form-label">Session Duration (Minutes) *</label>
+                                            <input type="number" name="sessionDurationMinutes" class="form-control"
+                                                min="15" max="480" required>
+                                        </div>
+
+                                        <div class="col-md-4">
+                                            <label class="form-label">Maximum Enrollment *</label>
+                                            <input type="number" name="maxEnrollment" class="form-control" min="1"
+                                                required>
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <label class="form-label">Program Fees</label>
+                                            <input type="number" name="fees" class="form-control" min="0" step="0.01"
+                                                value="0">
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="d-flex justify-content-end gap-2">
+                                <a href="/training/programs" class="btn btn-outline-secondary">
+                                    Cancel
+                                </a>
+
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-plus-lg me-1"></i>
+                                    Create Training Program
+                                </button>
+                            </div>
+
+                        </form>
+                    </div>
+            </main>
+    </div>
+
+    <%- include("../../partials/footer") %>

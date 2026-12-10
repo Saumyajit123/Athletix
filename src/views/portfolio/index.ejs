@@ -1,0 +1,254 @@
+<%- include("../partials/head", { title, page }) %>
+
+    <div class="dashboard-layout">
+        <%- include("../partials/dashboard-sidebar", { user, activePage }) %>
+
+            <main class="dashboard-main">
+                <%- include("../partials/dashboard-topbar", { user, title }) %>
+
+                    <div class="container-fluid py-4">
+
+                        <!-- Profile Header -->
+                        <div class="card border-0 shadow-sm mb-4">
+                            <div class="card-body p-4">
+                                <div class="d-flex align-items-center gap-3 flex-wrap">
+
+                                    <% if (user.profileImage?.url) { %>
+                                        <img src="<%= user.profileImage.url %>" alt="Player" class="rounded-circle"
+                                            width="90" height="90" style="object-fit:cover;">
+                                        <% } else { %>
+                                            <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center"
+                                                style="width:90px;height:90px;font-size:32px;">
+                                                <%= (user.name || "P" ).charAt(0).toUpperCase() %>
+                                            </div>
+                                            <% } %>
+
+                                                <div>
+                                                    <h2 class="fw-bold mb-1">
+                                                        <%= user.name %>
+                                                    </h2>
+                                                    <p class="text-muted mb-1">
+                                                        <%= user.email %>
+                                                    </p>
+                                                    <span class="badge bg-success">PLAYER</span>
+                                                </div>
+                                </div>
+
+                                <hr>
+
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <small class="text-muted">Phone</small>
+                                        <div class="fw-semibold">
+                                            <%= user.phone || "Not provided" %>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <small class="text-muted">Sports</small>
+                                        <div class="fw-semibold">
+                                            <%= (user.sports || []).join(", ") || " Not specified" %>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Statistics -->
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-3">
+                                <div class="card border-0 shadow-sm">
+                                    <div class="card-body">
+                                        <p class="text-muted">My Teams</p>
+                                        <h3 class="fw-bold">
+                                            <%= portfolio.stats.totalTeams %>
+                                        </h3>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-3">
+                                <div class="card border-0 shadow-sm">
+                                    <div class="card-body">
+                                        <p class="text-muted">Performance Records</p>
+                                        <h3 class="fw-bold">
+                                            <%= portfolio.stats.totalPerformances %>
+                                        </h3>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-3">
+                                <div class="card border-0 shadow-sm">
+                                    <div class="card-body">
+                                        <p class="text-muted">Tournament Registrations</p>
+                                        <h3 class="fw-bold">
+                                            <%= portfolio.stats.totalTournaments %>
+                                        </h3>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-3">
+                                <div class="card border-0 shadow-sm">
+                                    <div class="card-body">
+                                        <p class="text-muted">Average Rating</p>
+                                        <h3 class="fw-bold text-warning">
+                                            <%= portfolio.stats.averageRating %> / 10
+                                        </h3>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Teams -->
+                        <div class="card border-0 shadow-sm mb-4">
+                            <div class="card-header bg-transparent py-3">
+                                <h5 class="mb-0">My Teams</h5>
+                            </div>
+
+                            <div class="card-body">
+                                <% if (portfolio.teams.length) { %>
+                                    <div class="row g-3">
+                                        <% portfolio.teams.forEach(team=> { %>
+                                            <div class="col-md-4">
+                                                <div class="border rounded p-3 h-100">
+                                                    <h6 class="fw-bold">
+                                                        <%= team.name %>
+                                                    </h6>
+                                                    <p class="text-muted mb-2">
+                                                        <%= team.sport %>
+                                                    </p>
+                                                    <span
+                                                        class="badge <%= team.status === 'ACTIVE' ? 'bg-success' : 'bg-secondary' %>">
+                                                        <%= team.status %>
+                                                    </span>
+                                                </div>
+                                            </div>
+                                            <% }) %>
+                                    </div>
+                                    <% } else { %>
+                                        <p class="text-muted mb-0">You are not assigned to any teams yet.</p>
+                                        <% } %>
+                            </div>
+                        </div>
+
+                        <!-- Performance History -->
+                        <div class="card border-0 shadow-sm mb-4">
+                            <div class="card-header bg-transparent py-3">
+                                <h5 class="mb-0">Performance History</h5>
+                            </div>
+
+                            <div class="table-responsive">
+                                <table class="table dashboard-table align-middle mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th class="ps-4">Sport</th>
+                                            <th>Match</th>
+                                            <th>Team</th>
+                                            <th>Tournament</th>
+                                            <th>Rating</th>
+                                            <th>Date</th>
+                                        </tr>
+                                    </thead>
+
+                                    <tbody>
+                                        <% if (portfolio.performances.length) { %>
+                                            <% portfolio.performances.forEach(item=> { %>
+                                                <tr>
+                                                    <td class="ps-4">
+                                                        <%= item.sport %>
+                                                    </td>
+                                                    <td>
+                                                        <%= item.matchId?.name || "Match" %>
+                                                    </td>
+                                                    <td>
+                                                        <%= item.teamId?.name || "—" %>
+                                                    </td>
+                                                    <td>
+                                                        <%= item.tournamentId?.name || "—" %>
+                                                    </td>
+                                                    <td>
+                                                        <span class="badge bg-warning text-dark">
+                                                            <%= item.rating !=null ? item.rating + " / 10" : "Not rated"
+                                                                %>
+                                                        </span>
+                                                    </td>
+                                                    <td>
+                                                        <%= new Date(item.createdAt).toLocaleDateString("en-IN") %>
+                                                    </td>
+                                                </tr>
+                                                <% }) %>
+                                                    <% } else { %>
+                                                        <tr>
+                                                            <td colspan="6" class="text-center py-4 text-muted">
+                                                                No performance records available yet.
+                                                            </td>
+                                                        </tr>
+                                                        <% } %>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Tournament Registrations -->
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-header bg-transparent py-3">
+                                <h5 class="mb-0">My Tournament Registrations</h5>
+                            </div>
+
+                            <div class="table-responsive">
+                                <table class="table dashboard-table align-middle mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th class="ps-4">Tournament</th>
+                                            <th>Sport</th>
+                                            <th>Start Date</th>
+                                            <th>Registration Status</th>
+                                        </tr>
+                                    </thead>
+
+                                    <tbody>
+                                        <% if (portfolio.registrations.length) { %>
+                                            <% portfolio.registrations.forEach(item=> { %>
+                                                <tr>
+                                                    <td class="ps-4 fw-semibold">
+                                                        <%= item.tournamentId?.name || "Tournament unavailable" %>
+                                                    </td>
+                                                    <td>
+                                                        <%= item.tournamentId?.sport || "—" %>
+                                                    </td>
+                                                    <td>
+                                                        <%= item.tournamentId?.startDate ? new
+                                                            Date(item.tournamentId.startDate).toLocaleDateString("en-IN")
+                                                            : "—" %>
+                                                    </td>
+                                                    <td>
+                                                        <span class="badge
+                                                <%= item.status === 'APPROVED'
+                                                    ? 'bg-success'
+                                                    : item.status === 'REJECTED'
+                                                    ? 'bg-danger'
+                                                    : 'bg-warning text-dark' %>">
+                                                            <%= item.status %>
+                                                        </span>
+                                                    </td>
+                                                </tr>
+                                                <% }) %>
+                                                    <% } else { %>
+                                                        <tr>
+                                                            <td colspan="4" class="text-center py-4 text-muted">
+                                                                No tournament registrations found.
+                                                            </td>
+                                                        </tr>
+                                                        <% } %>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                    </div>
+            </main>
+    </div>
+
+    <%- include("../partials/footer") %>

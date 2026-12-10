@@ -1,0 +1,163 @@
+
+<%- include("../partials/head", { title, page: activePage }) %>
+<%- include("../partials/dashboard-sidebar", { user, activePage, csrfToken }) %>
+
+<div class="dashboard-layout">
+    <main class="dashboard-main">
+        <%- include("../partials/dashboard-topbar", { user, title }) %>
+
+        <section class="dashboard-content">
+            <div class="container-fluid py-4">
+
+                <% if (successMessages && successMessages.length) { %>
+                    <% successMessages.forEach(message => { %>
+                        <div class="alert alert-success alert-dismissible fade show">
+                            <%= message %>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    <% }) %>
+                <% } %>
+
+                <% if (errorMessages && errorMessages.length) { %>
+                    <% errorMessages.forEach(message => { %>
+                        <div class="alert alert-danger alert-dismissible fade show">
+                            <%= message %>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    <% }) %>
+                <% } %>
+
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+                    <div>
+                        <h3 class="fw-bold mb-1">Event Certificates</h3>
+                        <p class="text-muted mb-0">Issue, manage and verify sports event certificates.</p>
+                    </div>
+                    <a href="/event-certificates/create" class="btn btn-primary">
+                        <i class="bi bi-plus-circle me-1"></i> Issue Certificate
+                    </a>
+                </div>
+
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-body">
+                        <form method="GET" action="/event-certificates" class="row g-3 align-items-end">
+
+                            <div class="col-md-3">
+                                <label class="form-label">Academy</label>
+                                <select name="academyId" class="form-select">
+                                    <option value="">All Academies</option>
+                                    <% (academies || []).forEach(academy => { %>
+                                        <option value="<%= academy._id %>"
+                                            <%= String(filters.academyId || "") === String(academy._id) ? "selected" : "" %>>
+                                            <%= academy.name %>
+                                        </option>
+                                    <% }) %>
+                                </select>
+                            </div>
+
+                            <div class="col-md-3">
+                                <label class="form-label">Certificate Type</label>
+                                <select name="certificateType" class="form-select">
+                                    <option value="">All Types</option>
+                                    <% ["PARTICIPATION", "WINNER", "RUNNER_UP", "SPECIAL_ACHIEVEMENT"].forEach(type => { %>
+                                        <option value="<%= type %>"
+                                            <%= filters.certificateType === type ? "selected" : "" %>>
+                                            <%= type.replace(/_/g, " ") %>
+                                        </option>
+                                    <% }) %>
+                                </select>
+                            </div>
+
+                            <div class="col-md-3">
+                                <label class="form-label">Status</label>
+                                <select name="status" class="form-select">
+                                    <option value="">All Statuses</option>
+                                    <option value="ISSUED" <%= filters.status === "ISSUED" ? "selected" : "" %>>Issued</option>
+                                    <option value="REVOKED" <%= filters.status === "REVOKED" ? "selected" : "" %>>Revoked</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-3 d-flex gap-2">
+                                <button type="submit" class="btn btn-primary">Filter</button>
+                                <a href="/event-certificates" class="btn btn-outline-secondary">Reset</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-white py-3">
+                        <h5 class="fw-bold mb-0">Certificate Records</h5>
+                    </div>
+
+                    <div class="card-body table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Certificate ID</th>
+                                    <th>Recipient</th>
+                                    <th>Event</th>
+                                    <th>Academy</th>
+                                    <th>Type</th>
+                                    <th>Issue Date</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% if (certificates && certificates.length) { %>
+                                    <% certificates.forEach(certificate => { %>
+                                        <tr>
+                                            <td><strong><%= certificate.certificateId %></strong></td>
+                                            <td><%= certificate.recipientName %></td>
+                                            <td><%= certificate.event?.name || "—" %></td>
+                                            <td><%= certificate.academy?.name || "—" %></td>
+                                            <td><%= certificate.certificateType.replace(/_/g, " ") %></td>
+                                            <td><%= certificate.issueDate ? new Date(certificate.issueDate).toLocaleDateString("en-IN") : "—" %></td>
+                                            <td>
+                                                <% if (certificate.status === "ISSUED") { %>
+                                                    <span class="badge bg-success">Issued</span>
+                                                <% } else { %>
+                                                    <span class="badge bg-danger">Revoked</span>
+                                                <% } %>
+                                            </td>
+                                            <td>
+                                                <a href="/event-certificates/certificate/<%= certificate.certificateId %>"
+                                                    class="btn btn-sm btn-outline-primary">
+                                                    View
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    <% }) %>
+                                <% } else { %>
+                                    <tr>
+                                        <td colspan="8" class="text-center text-muted py-4">
+                                            No certificates found.
+                                        </td>
+                                    </tr>
+                                <% } %>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <% if (pagination.totalPages > 1) { %>
+                    <nav class="mt-4">
+                        <ul class="pagination justify-content-center">
+                            <% for (let p = 1; p <= pagination.totalPages; p++) { %>
+                                <li class="page-item <%= pagination.page === p ? 'active' : '' %>">
+                                    <a class="page-link"
+                                        href="?page=<%= p %>&limit=<%= pagination.limit %>&academyId=<%= filters.academyId || '' %>&status=<%= filters.status || '' %>&certificateType=<%= filters.certificateType || '' %>">
+                                        <%= p %>
+                                    </a>
+                                </li>
+                            <% } %>
+                        </ul>
+                    </nav>
+                <% } %>
+
+            </div>
+        </section>
+
+        <%- include("../partials/footer") %>
+    </main>
+</div>

@@ -1,0 +1,335 @@
+<%- include("../partials/head", { title, page }) %>
+
+    <div class="dashboard-layout">
+        <%- include("../partials/dashboard-sidebar", { user, activePage }) %>
+
+            <main class="dashboard-main">
+                <%- include("../partials/dashboard-topbar", { user, title: "Player Rankings" }) %>
+
+                    <div class="container-fluid py-4">
+
+                        <div class="mb-4">
+                            <span class="ranking-eyebrow">ATHLETIX LEADERBOARD</span>
+                            <h3 class="fw-bold mt-2 mb-1">Player Rankings</h3>
+                            <p class="text-muted mb-0">
+                                Discover top-performing athletes across teams and tournaments.
+                            </p>
+                        </div>
+
+                        <!-- Summary -->
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-4">
+                                <div class="ranking-summary-card">
+                                    <div class="ranking-summary-icon">
+                                        <i class="bi bi-people"></i>
+                                    </div>
+                                    <div>
+                                        <small>Ranked Players</small>
+                                        <h3>
+                                            <%= pagination.total %>
+                                        </h3>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <div class="ranking-summary-card">
+                                    <div class="ranking-summary-icon">
+                                        <i class="bi bi-trophy"></i>
+                                    </div>
+                                    <div>
+                                        <small>Current Leader</small>
+                                        <h6>
+                                            <%= rankings.length ? rankings[0].playerDetails?.name || "Player"
+                                                : "No leader yet" %>
+                                        </h6>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <div class="ranking-summary-card">
+                                    <div class="ranking-summary-icon">
+                                        <i class="bi bi-star"></i>
+                                    </div>
+                                    <div>
+                                        <small>Top Average Rating</small>
+                                        <h3>
+                                            <%= rankings.length ? Number(rankings[0].averageRating || 0).toFixed(2)
+                                                : "0.00" %>
+                                                <small>/ 10</small>
+                                        </h3>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Filters -->
+                        <div class="card border-0 shadow-sm mb-4">
+                            <div class="card-body p-4">
+                                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                                    <h5 class="fw-bold mb-0">
+                                        <i class="bi bi-funnel me-2"></i>Filter Rankings
+                                    </h5>
+
+                                    <a href="/rankings" class="ranking-reset-link">
+                                        <i class="bi bi-arrow-counterclockwise me-1"></i>Reset Filters
+                                    </a>
+                                </div>
+
+                                <form action="/rankings" method="GET">
+                                    <div class="row g-3">
+
+                                        <div class="col-lg-3 col-md-6">
+                                            <label class="form-label">Sport</label>
+                                            <select name="sport" class="form-select">
+                                                <option value="">All Sports</option>
+                                                <% const sports=[ "CRICKET" , "FOOTBALL" , "BADMINTON" , "BASKETBALL"
+                                                    , "TENNIS" , "SWIMMING" , "RELAY RACE" ]; %>
+
+                                                    <% sports.forEach(sport=> { %>
+                                                        <option value="<%= sport %>" <%=filters.sport===sport
+                                                            ? "selected" : "" %>>
+                                                            <%= sport %>
+                                                        </option>
+                                                        <% }) %>
+                                            </select>
+                                        </div>
+
+                                        <div class="col-lg-3 col-md-6">
+                                            <label class="form-label">Tournament</label>
+                                            <select name="tournament" class="form-select">
+                                                <option value="">All Tournaments</option>
+
+                                                <% tournaments.forEach(tournament=> { %>
+                                                    <option value="<%= tournament._id %>"
+                                                        <%=filters.tournament===tournament._id.toString() ? "selected"
+                                                        : "" %>>
+                                                        <%= tournament.name %>
+                                                    </option>
+                                                    <% }) %>
+                                            </select>
+                                        </div>
+
+                                        <div class="col-lg-3 col-md-6">
+                                            <label class="form-label">Team</label>
+                                            <select name="team" class="form-select">
+                                                <option value="">All Teams</option>
+
+                                                <% teams.forEach(team=> { %>
+                                                    <option value="<%= team._id %>"
+                                                        <%=filters.team===team._id.toString() ? "selected" : "" %>>
+                                                        <%= team.name %>
+                                                    </option>
+                                                    <% }) %>
+                                            </select>
+                                        </div>
+
+                                        <div class="col-lg-3 col-md-6">
+                                            <label class="form-label">Sort By</label>
+                                            <select name="sort" class="form-select">
+                                                <option value="score" <%=filters.sort==="score" ? "selected" : "" %>>
+                                                    Total Score
+                                                </option>
+
+                                                <option value="rating" <%=filters.sort==="rating" ? "selected" : "" %>>
+                                                    Average Rating
+                                                </option>
+
+                                                <option value="matches" <%=filters.sort==="matches" ? "selected" : "" %>
+                                                    >
+                                                    Matches Played
+                                                </option>
+                                            </select>
+                                        </div>
+
+                                        <div class="col-12 d-flex justify-content-end">
+                                            <button type="submit" class="btn btn-primary px-4">
+                                                <i class="bi bi-search me-1"></i>Apply Filters
+                                            </button>
+                                        </div>
+
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Rankings Table -->
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-body p-0">
+
+                                <div class="ranking-table-heading p-4">
+                                    <div>
+                                        <h5 class="fw-bold mb-1">Leaderboard</h5>
+                                        <p class="text-muted small mb-0">
+                                            Showing <%= rankings.length %> of <%= pagination.total %> players
+                                        </p>
+                                    </div>
+
+                                    <span class="ranking-live-label">
+                                        <span></span>Performance Based
+                                    </span>
+                                </div>
+
+                                <div class="table-responsive">
+                                    <table class="table align-middle ranking-table mb-0">
+                                        <thead>
+                                            <tr>
+                                                <th class="ps-4">Rank</th>
+                                                <th>Player</th>
+                                                <th>Sport</th>
+                                                <th>Matches</th>
+                                                <th>Total Rating</th>
+                                                <th>Average Rating</th>
+                                                <th class="text-end pe-4">Details</th>
+                                            </tr>
+                                        </thead>
+
+                                        <tbody>
+                                            <% if (rankings.length) { %>
+
+                                                <% rankings.forEach(player=> { %>
+                                                    <tr>
+                                                        <td class="ps-4">
+                                                            <span class="ranking-position <%= 
+    player.rank === 1 ? 'rank-gold' :
+    player.rank === 2 ? 'rank-silver' :
+    player.rank === 3 ? 'rank-bronze' : ''
+%>">
+                                                                <%= String(player.rank).padStart(2, "0" ) %>
+                                                            </span>
+                                                        </td>
+
+                                                        <td>
+                                                            <div class="d-flex align-items-center gap-3">
+                                                                <% if (player.playerDetails?.profileImage?.url) { %>
+                                                                    <img src="<%= player.playerDetails.profileImage.url %>"
+                                                                        class="ranking-player-image"
+                                                                        alt="<%= player.playerDetails.name %>">
+                                                                    <% } else { %>
+                                                                        <div class="ranking-player-avatar">
+                                                                            <%= player.playerDetails?.name?.charAt(0)?.toUpperCase()
+                                                                                || "P" %>
+                                                                        </div>
+                                                                        <% } %>
+
+                                                                            <div>
+                                                                                <strong class="d-block">
+                                                                                    <%= player.playerDetails?.name
+                                                                                        || "Unknown Player" %>
+                                                                                </strong>
+                                                                                <small class="text-muted">
+                                                                                    <%= player.playerDetails?.email
+                                                                                        || "" %>
+                                                                                </small>
+                                                                            </div>
+                                                            </div>
+                                                        </td>
+
+                                                        <td>
+                                                            <span class="ranking-sport-badge">
+                                                                <%= player.sport || "—" %>
+                                                            </span>
+                                                        </td>
+
+                                                        <td>
+                                                            <strong>
+                                                                <%= player.matchesPlayed %>
+                                                            </strong>
+                                                        </td>
+
+                                                        <td>
+                                                            <strong>
+                                                                <%= Number(player.totalRating || 0).toFixed(2) %>
+                                                            </strong>
+                                                        </td>
+
+                                                        <td>
+                                                            <div class="ranking-rating">
+                                                                <i class="bi bi-star-fill"></i>
+                                                                <strong>
+                                                                    <%= Number(player.averageRating || 0).toFixed(2) %>
+                                                                </strong>
+                                                                <small>/ 10</small>
+                                                            </div>
+                                                        </td>
+
+                                                        <td class="text-end pe-4">
+                                                            <a href="/rankings/player/<%= player.playerId %>"
+                                                                class="btn btn-sm btn-outline-primary">
+                                                                View Stats
+                                                                <i class="bi bi-arrow-right ms-1"></i>
+                                                            </a>
+                                                        </td>
+                                                    </tr>
+                                                    <% }) %>
+
+                                                        <% } else { %>
+                                                            <tr>
+                                                                <td colspan="7" class="text-center py-5">
+                                                                    <div class="ranking-empty-icon mb-3">
+                                                                        <i class="bi bi-bar-chart"></i>
+                                                                    </div>
+                                                                    <h6 class="fw-bold">No rankings available</h6>
+                                                                    <p class="text-muted mb-0">
+                                                                        Player rankings will appear after performance
+                                                                        records are added.
+                                                                    </p>
+                                                                </td>
+                                                            </tr>
+                                                            <% } %>
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <!-- Pagination -->
+                                <% if (pagination.totalPages> 1) { %>
+                                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 p-4">
+
+                                        <small class="text-muted">
+                                            Page <%= pagination.page %> of <%= pagination.totalPages %>
+                                        </small>
+
+                                        <nav>
+                                            <ul class="pagination pagination-sm mb-0">
+
+                                                <!-- Previous -->
+                                                <li class="page-item <%= pagination.page <= 1 ? 'disabled' : '' %>">
+                                                    <a class="page-link"
+                                                        href="/rankings?page=<%= pagination.page - 1 %>&<%= filtersQuery %>">
+                                                        Previous
+                                                    </a>
+                                                </li>
+
+                                                <!-- Page Numbers -->
+                                                <% for (let p=1; p <=pagination.totalPages; p++) { %>
+                                                    <li class="page-item <%= p === pagination.page ? 'active' : '' %>">
+                                                        <a class="page-link"
+                                                            href="/rankings?page=<%= p %>&<%= filtersQuery %>">
+                                                            <%= p %>
+                                                        </a>
+                                                    </li>
+                                                    <% } %>
+
+                                                        <!-- Next -->
+                                                        <li
+                                                            class="page-item <%= pagination.page >= pagination.totalPages ? 'disabled' : '' %>">
+                                                            <a class="page-link"
+                                                                href="/rankings?page=<%= pagination.page + 1 %>&<%= filtersQuery %>">
+                                                                Next
+                                                            </a>
+                                                        </li>
+
+                                            </ul>
+                                        </nav>
+
+                                    </div>
+                                    <% } %>
+                            </div>
+                        </div>
+
+                    </div>
+            </main>
+    </div>
+
+    <%- include("../partials/footer") %>

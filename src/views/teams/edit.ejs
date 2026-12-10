@@ -1,0 +1,104 @@
+<%- include("../partials/head", { title, page }) %>
+
+    <div class="dashboard-layout">
+        <%- include("../partials/dashboard-sidebar", { user, activePage }) %>
+
+            <main class="dashboard-main">
+                <%- include("../partials/dashboard-topbar", { user, title }) %>
+
+                    <section class="dashboard-content">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <div>
+                                <h2 class="fw-bold">Edit Team</h2>
+                                <p class="text-muted">Update team information and members.</p>
+                            </div>
+                            <a href="/ejs/teams/<%= team._id %>" class="btn btn-outline-secondary">
+                                Back to Details
+                            </a>
+                        </div>
+
+                        <% if (error) { %>
+                            <div class="alert alert-danger">
+                                <%= error %>
+                            </div>
+                            <% } %>
+
+                                <div class="dashboard-card">
+                                    <form action="/ejs/teams/<%= team._id %>/update" method="POST">
+                                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+                                        <div class="row g-3">
+                                            <div class="col-md-6">
+                                                <label class="form-label">Team Name *</label>
+                                                <input type="text" name="name" class="form-control" required
+                                                    minlength="2" maxlength="80" value="<%= team.name %>">
+                                            </div>
+
+                                            <div class="col-md-6">
+                                                <label class="form-label">Sport *</label>
+                                                <input type="text" name="sport" class="form-control" required
+                                                    value="<%= team.sport || '' %>">
+                                            </div>
+
+                                            <div class="col-md-6">
+                                                <label class="form-label">Coach</label>
+                                                <select name="coachId" class="form-select">
+                                                    <option value="">No coach assigned</option>
+                                                    <% coaches.forEach((coach)=> { %>
+                                                        <option value="<%= coach._id %>" <%=String(team.coach?._id ||
+                                                            team.coachId || '' )===String(coach._id) ? 'selected' : ''
+                                                            %>
+                                                            >
+                                                            <%= coach.name %> — <%= coach.email %>
+                                                        </option>
+                                                        <% }) %>
+                                                </select>
+                                            </div>
+
+                                            <div class="col-md-6">
+                                                <label class="form-label">Status</label>
+                                                <select name="status" class="form-select">
+                                                    <option value="ACTIVE" <%=team.status==="ACTIVE" ? "selected" : ""
+                                                        %>>
+                                                        Active
+                                                    </option>
+                                                    <option value="INACTIVE" <%=team.status==="INACTIVE" ? "selected"
+                                                        : "" %>>
+                                                        Inactive
+                                                    </option>
+                                                </select>
+                                            </div>
+
+                                            <div class="col-12">
+                                                <label class="form-label">Players</label>
+                                                <select name="players" class="form-select" multiple size="8">
+                                                    <% players.forEach((player)=> { %>
+                                                        <option value="<%= player._id %>" <%=(team.players ||
+                                                            []).map(String).includes(String(player._id)) ? "selected"
+                                                            : "" %>
+                                                            >
+                                                            <%= player.name %> — <%= player.email %>
+                                                        </option>
+                                                        <% }) %>
+                                                </select>
+                                                <small class="text-muted">
+                                                    Hold Ctrl (Windows) or Command (Mac) to select multiple players.
+                                                </small>
+                                            </div>
+
+                                            <div class="col-12 d-flex gap-2 mt-4">
+                                                <button type="submit" class="btn btn-primary">
+                                                    <i class="bi bi-save me-1"></i> Save Changes
+                                                </button>
+                                                <a href="/ejs/teams" class="btn btn-outline-secondary">
+                                                    Cancel
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </form>
+                                </div>
+                    </section>
+            </main>
+    </div>
+
+    <%- include("../partials/footer") %>

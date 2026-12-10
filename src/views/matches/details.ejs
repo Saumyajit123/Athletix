@@ -1,0 +1,431 @@
+<%- include("../partials/head", { title, page }) %>
+
+    <% const teamAId=String(match.teamAId || match.teamA?._id || "" ); const teamBId=String(match.teamBId ||
+        match.teamB?._id || "" ); const winnerId=String(match.winnerTeamId || "" ); const winnerName=winnerId &&
+        winnerId===teamAId ? match.teamA?.name : winnerId && winnerId===teamBId ? match.teamB?.name : null; %>
+
+        <div class="dashboard-layout">
+
+            <%- include("../partials/dashboard-sidebar", { user, activePage }) %>
+
+                <main class="dashboard-main">
+
+                    <%- include("../partials/dashboard-topbar", { user, title }) %>
+
+                        <section class="dashboard-content">
+
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+
+                                <div>
+
+                                    <a href="/matches" class="text-decoration-none text-muted">
+                                        <i class="bi bi-arrow-left me-1"></i> All Matches
+                                    </a>
+
+                                    <h2 class="fw-bold mt-2 mb-1">
+                                        <%= match.name || "Match Details" %>
+                                    </h2>
+
+                                    <p class="text-muted mb-0">
+                                        <%= match.tournament?.name || "Tournament" %>
+                                    </p>
+
+                                </div>
+
+                                <div class="d-flex flex-wrap gap-2">
+
+                                    <% if (match.status==="LIVE" ) { %>
+                                        <span class="badge bg-danger fs-6 align-self-center">
+                                            <i class="bi bi-broadcast me-1"></i> LIVE
+                                        </span>
+                                        <% } else if (match.status==="COMPLETED" ) { %>
+                                            <span class="badge bg-success fs-6 align-self-center">
+                                                COMPLETED
+                                            </span>
+                                            <% } else if (match.status==="CANCELLED" ) { %>
+                                                <span class="badge bg-secondary fs-6 align-self-center">
+                                                    CANCELLED
+                                                </span>
+                                                <% } else if (match.status==="POSTPONED" ) { %>
+                                                    <span class="badge bg-warning text-dark fs-6 align-self-center">
+                                                        POSTPONED
+                                                    </span>
+                                                    <% } else { %>
+                                                        <span class="badge bg-primary fs-6 align-self-center">
+                                                            SCHEDULED
+                                                        </span>
+                                                        <% } %>
+
+                                                            <% if (canManageMatch && ["SCHEDULED", "POSTPONED"
+                                                                ].includes(match.status)) { %>
+
+                                                                <a href="/matches/<%= match.slug %>/edit"
+                                                                    class="btn btn-outline-primary">
+                                                                    <i class="bi bi-pencil me-1"></i> Edit
+                                                                </a>
+
+                                                                <% } %>
+
+                                </div>
+
+                            </div>
+
+                            <!-- Match Scoreboard -->
+                            <div class="dashboard-card mb-4">
+
+                                <div class="text-center mb-4">
+
+                                    <span class="text-muted small text-uppercase">
+                                        <%= match.round %>
+                                    </span>
+
+                                    <h5 class="fw-bold mt-2">
+                                        <%= match.tournament?.name || "Tournament" %>
+                                    </h5>
+
+                                </div>
+
+                                <div class="row align-items-center text-center">
+
+                                    <div class="col-5">
+
+                                        <div class="mb-3">
+                                            <div class="rounded-circle mx-auto d-flex align-items-center justify-content-center"
+                                                style="width:75px;height:75px;background:var(--surface-soft);">
+
+                                                <i class="bi bi-shield-fill fs-1 text-primary"></i>
+
+                                            </div>
+                                        </div>
+
+                                        <h5 class="fw-bold">
+                                            <%= match.teamA?.name || "Team A" %>
+                                        </h5>
+
+                                        <% if (winnerId && winnerId===teamAId) { %>
+                                            <span class="badge bg-success">Winner</span>
+                                            <% } %>
+
+                                    </div>
+
+                                    <div class="col-2">
+
+                                        <% if (match.status==="COMPLETED" || match.status==="LIVE" ) { %>
+
+                                            <div class="display-5 fw-bold">
+                                                <%= match.scoreA ?? 0 %>
+                                                    <span class="text-muted">:</span>
+                                                    <%= match.scoreB ?? 0 %>
+                                            </div>
+
+                                            <% } else { %>
+
+                                                <div class="display-6 fw-bold text-muted">VS</div>
+
+                                                <% } %>
+
+                                    </div>
+
+                                    <div class="col-5">
+
+                                        <div class="mb-3">
+                                            <div class="rounded-circle mx-auto d-flex align-items-center justify-content-center"
+                                                style="width:75px;height:75px;background:var(--surface-soft);">
+
+                                                <i class="bi bi-shield-fill fs-1 text-primary"></i>
+
+                                            </div>
+                                        </div>
+
+                                        <h5 class="fw-bold">
+                                            <%= match.teamB?.name || "Team B" %>
+                                        </h5>
+
+                                        <% if (winnerId && winnerId===teamBId) { %>
+                                            <span class="badge bg-success">Winner</span>
+                                            <% } %>
+
+                                    </div>
+
+                                </div>
+
+                                <% if (match.status==="COMPLETED" ) { %>
+
+                                    <div class="text-center mt-4">
+
+                                        <% if (winnerName) { %>
+
+                                            <div class="alert alert-success mb-0">
+                                                <i class="bi bi-trophy-fill me-2"></i>
+                                                <strong>
+                                                    <%= winnerName %>
+                                                </strong> won this match.
+                                            </div>
+
+                                            <% } else { %>
+
+                                                <div class="alert alert-info mb-0">
+                                                    <i class="bi bi-flag me-2"></i>
+                                                    The match ended in a draw.
+                                                </div>
+
+                                                <% } %>
+
+                                    </div>
+
+                                    <% } %>
+
+                            </div>
+
+                            <!-- Match Information -->
+                            <div class="row g-4 mb-4">
+
+                                <div class="col-md-6">
+
+                                    <div class="dashboard-card h-100">
+
+                                        <h5 class="fw-bold mb-3">
+                                            <i class="bi bi-info-circle me-2"></i>
+                                            Match Information
+                                        </h5>
+
+                                        <div class="mb-3">
+                                            <small class="text-muted d-block">Tournament</small>
+                                            <strong>
+                                                <%= match.tournament?.name || "N/A" %>
+                                            </strong>
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <small class="text-muted d-block">Round</small>
+                                            <strong>
+                                                <%= match.round %>
+                                            </strong>
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <small class="text-muted d-block">Venue</small>
+                                            <strong>
+                                                <%= match.venue %>
+                                            </strong>
+                                        </div>
+
+                                        <div>
+                                            <small class="text-muted d-block">Scheduled Date</small>
+                                            <strong>
+                                                <%= new Date(match.scheduledAt).toLocaleString("en-IN", {
+                                                    dateStyle: "medium" , timeStyle: "short" }) %>
+                                            </strong>
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                                <div class="col-md-6">
+
+                                    <div class="dashboard-card h-100">
+
+                                        <h5 class="fw-bold mb-3">
+                                            <i class="bi bi-clipboard-data me-2"></i>
+                                            Match Result
+                                        </h5>
+
+                                        <div class="mb-3">
+                                            <small class="text-muted d-block">Status</small>
+                                            <strong>
+                                                <%= match.status %>
+                                            </strong>
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <small class="text-muted d-block">Result Summary</small>
+                                            <p class="mb-0">
+                                                <%= match.resultSummary || "Result not submitted yet." %>
+                                            </p>
+                                        </div>
+
+                                        <% if (match.statusReason) { %>
+                                            <div>
+                                                <small class="text-muted d-block">Status Reason</small>
+                                                <p class="mb-0">
+                                                    <%= match.statusReason %>
+                                                </p>
+                                            </div>
+                                            <% } %>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                            <% if (canManageMatch) { %>
+
+                                <!-- Start Match -->
+                                <% if (match.status==="SCHEDULED" ) { %>
+
+                                    <div class="dashboard-card mb-4">
+
+                                        <h5 class="fw-bold mb-3">
+                                            <i class="bi bi-play-circle me-2"></i>
+                                            Start Match
+                                        </h5>
+
+                                        <p class="text-muted">
+                                            Start the match when both teams are ready.
+                                        </p>
+
+                                        <form action="/matches/<%= match.slug %>/start" method="POST"
+                                            onsubmit="return confirm('Are you sure you want to start this match?')">
+
+                                            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+                                            <button type="submit" class="btn btn-success">
+                                                <i class="bi bi-play-fill me-1"></i>
+                                                Start Match
+                                            </button>
+
+                                        </form>
+
+                                    </div>
+
+                                    <% } %>
+
+                                        <!-- Submit Result -->
+                                        <% if (match.status==="LIVE" ) { %>
+
+                                            <div class="dashboard-card mb-4">
+
+                                                <h5 class="fw-bold mb-3">
+                                                    <i class="bi bi-trophy me-2"></i>
+                                                    Submit Match Result
+                                                </h5>
+
+                                                <form action="/matches/<%= match.slug %>/result" method="POST"
+                                                    onsubmit="return confirm('Submit the final match result?')">
+
+                                                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+                                                    <div class="row g-3">
+
+                                                        <div class="col-md-6">
+
+                                                            <label class="form-label">
+                                                                <%= match.teamA?.name || "Team A" %> Score
+                                                            </label>
+
+                                                            <input type="number" name="scoreA" class="form-control"
+                                                                min="0" step="1" required>
+
+                                                        </div>
+
+                                                        <div class="col-md-6">
+
+                                                            <label class="form-label">
+                                                                <%= match.teamB?.name || "Team B" %> Score
+                                                            </label>
+
+                                                            <input type="number" name="scoreB" class="form-control"
+                                                                min="0" step="1" required>
+
+                                                        </div>
+
+                                                        <div class="col-12">
+
+                                                            <label class="form-label">
+                                                                Result Summary
+                                                            </label>
+
+                                                            <textarea name="resultSummary" class="form-control" rows="3"
+                                                                maxlength="1000"
+                                                                placeholder="Enter match summary..."></textarea>
+
+                                                        </div>
+
+                                                        <div class="col-12">
+
+                                                            <button type="submit" class="btn btn-primary">
+                                                                <i class="bi bi-check-circle me-1"></i>
+                                                                Complete Match
+                                                            </button>
+
+                                                        </div>
+
+                                                    </div>
+
+                                                </form>
+
+                                            </div>
+
+                                            <% } %>
+
+                                                <!-- Cancel / Postpone -->
+                                                <% if (["SCHEDULED", "POSTPONED" ].includes(match.status)) { %>
+
+                                                    <div class="dashboard-card">
+
+                                                        <h5 class="fw-bold mb-3">
+                                                            <i class="bi bi-exclamation-triangle me-2"></i>
+                                                            Match Status Management
+                                                        </h5>
+
+                                                        <form action="/matches/<%= match.slug %>/status" method="POST"
+                                                            onsubmit="return confirm('Update this match status?')">
+
+                                                            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+                                                            <div class="row g-3">
+
+                                                                <div class="col-md-4">
+
+                                                                    <label class="form-label">
+                                                                        New Status
+                                                                    </label>
+
+                                                                    <select name="status" class="form-select" required>
+                                                                        <option value="POSTPONED">Postpone</option>
+                                                                        <option value="CANCELLED">Cancel</option>
+                                                                    </select>
+
+                                                                </div>
+
+                                                                <div class="col-md-8">
+
+                                                                    <label class="form-label">
+                                                                        Reason
+                                                                    </label>
+
+                                                                    <input type="text" name="statusReason"
+                                                                        class="form-control" minlength="5"
+                                                                        maxlength="500" placeholder="Enter reason..."
+                                                                        required>
+
+                                                                </div>
+
+                                                                <div class="col-12">
+
+                                                                    <button type="submit"
+                                                                        class="btn btn-outline-danger">
+                                                                        Update Match Status
+                                                                    </button>
+
+                                                                </div>
+
+                                                            </div>
+
+                                                        </form>
+
+                                                    </div>
+
+                                                    <% } %>
+
+                                                        <% } %>
+
+                        </section>
+
+                </main>
+
+        </div>
+
+        <%- include("../partials/footer") %>

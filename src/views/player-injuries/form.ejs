@@ -1,0 +1,178 @@
+<%- include("../partials/head", { title, page }) %>
+<%- include("../partials/dashboard-sidebar", { user, activePage, csrfToken }) %>
+
+<div class="dashboard-layout">
+    <main class="dashboard-main">
+        <%- include("../partials/dashboard-topbar", { user, title }) %>
+
+        <div class="dashboard-content">
+            <div class="container-fluid py-4">
+
+                <div class="mb-4">
+                    <h2 class="fw-bold mb-1"><%= isEdit ? "Update Injury" : "Report Player Injury" %></h2>
+                    <p class="text-muted mb-0">Enter the injury information below.</p>
+                </div>
+
+                <% if (error && error.length) { %>
+                    <div class="alert alert-danger alert-dismissible fade show">
+                        <%= error[0] %>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                <% } %>
+
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-4">
+                        <form method="POST"
+                            action="<%= isEdit ? `/player-injuries/${injury._id}/update` : '/player-injuries' %>">
+
+                            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+                            <% if (isEdit) { %>
+                                <input type="hidden" name="playerId" value="<%= injury.playerId %>">
+                            <% } %>
+
+                            <div class="row g-3">
+
+                                <div class="col-md-6">
+                                    <label class="form-label">Player *</label>
+                                    <select name="playerId" class="form-select" required <%= isEdit ? "disabled" : "" %>>
+                                        <option value="">Select Player</option>
+                                        <% players.forEach(player => { %>
+                                            <option value="<%= player._id %>"
+                                                <%= isEdit && String(injury.playerId) === String(player._id) ? "selected" : "" %>>
+                                                <%= player.name %>
+                                            </option>
+                                        <% }) %>
+                                    </select>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label">Sport *</label>
+                                    <input type="text" name="sport" class="form-control"
+                                        value="<%= isEdit ? injury.sport : '' %>" required>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label">Team</label>
+                                    <select name="teamId" class="form-select">
+                                        <option value="">Select Team</option>
+                                        <% teams.forEach(team => { %>
+                                            <option value="<%= team._id %>"
+                                                <%= isEdit && String(injury.teamId || "") === String(team._id) ? "selected" : "" %>>
+                                                <%= team.name %>
+                                            </option>
+                                        <% }) %>
+                                    </select>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label">Academy</label>
+                                    <select name="academyId" class="form-select">
+                                        <option value="">Select Academy</option>
+                                        <% academies.forEach(academy => { %>
+                                            <option value="<%= academy._id %>"
+                                                <%= isEdit && String(injury.academyId || "") === String(academy._id) ? "selected" : "" %>>
+                                                <%= academy.name %>
+                                            </option>
+                                        <% }) %>
+                                    </select>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label">Injury Type *</label>
+                                    <input type="text" name="injuryType" class="form-control"
+                                        value="<%= isEdit ? injury.injuryType : '' %>" required>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label">Body Part *</label>
+                                    <input type="text" name="bodyPart" class="form-control"
+                                        value="<%= isEdit ? injury.bodyPart : '' %>" required>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label">Severity *</label>
+                                    <select name="severity" class="form-select" required>
+                                        <option value="">Select Severity</option>
+                                        <% ["MILD","MODERATE","SEVERE","CRITICAL"].forEach(value => { %>
+                                            <option value="<%= value %>"
+                                                <%= isEdit && injury.severity === value ? "selected" : "" %>>
+                                                <%= value %>
+                                            </option>
+                                        <% }) %>
+                                    </select>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label">Injury Date *</label>
+                                    <input type="date" name="injuryDate" class="form-control"
+                                        value="<%= isEdit && injury.injuryDate ? new Date(injury.injuryDate).toISOString().slice(0,10) : '' %>"
+                                        required>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label">Expected Recovery Date</label>
+                                    <input type="date" name="expectedRecoveryDate" class="form-control"
+                                        value="<%= isEdit && injury.expectedRecoveryDate ? new Date(injury.expectedRecoveryDate).toISOString().slice(0,10) : '' %>">
+                                </div>
+
+                                <% if (isEdit) { %>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Status</label>
+                                        <select name="status" class="form-select">
+                                            <% ["REPORTED","UNDER_TREATMENT","RECOVERING","RETURN_REVIEW","CHRONIC"].forEach(value => { %>
+                                                <option value="<%= value %>" <%= injury.status === value ? "selected" : "" %>>
+                                                    <%= value.replace(/_/g, " ") %>
+                                                </option>
+                                            <% }) %>
+                                        </select>
+                                    </div>
+                                <% } %>
+
+                                <div class="col-12">
+                                    <label class="form-label">Description</label>
+                                    <textarea name="description" class="form-control" rows="3"><%= isEdit ? injury.description || "" : "" %></textarea>
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label">Treatment Plan</label>
+                                    <textarea name="treatmentPlan" class="form-control" rows="3"><%= isEdit ? injury.treatmentPlan || "" : "" %></textarea>
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label">Medical Notes</label>
+                                    <textarea name="medicalNotes" class="form-control" rows="3"><%= isEdit ? injury.medicalNotes || "" : "" %></textarea>
+                                </div>
+
+                                <div class="col-12">
+                                    <div class="form-check">
+                                        <input type="checkbox" name="clearanceRequired" value="true"
+                                            class="form-check-input" id="clearanceRequired"
+                                            <%= !isEdit || injury.clearanceRequired ? "checked" : "" %>>
+                                        <label class="form-check-label" for="clearanceRequired">
+                                            Medical clearance required before returning
+                                        </label>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <div class="d-flex gap-2 mt-4">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-save me-1"></i>
+                                    <%= isEdit ? "Update Injury" : "Report Injury" %>
+                                </button>
+                                <a href="/player-injuries" class="btn btn-outline-secondary">Cancel</a>
+                            </div>
+
+                        </form>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+        <%- include("../partials/footer") %>
+    </main>
+
+</div>
+

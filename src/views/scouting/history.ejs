@@ -1,0 +1,94 @@
+
+<%- include("../partials/head", { title, page }) %>
+<%- include("../partials/dashboard-sidebar", { user, activePage, csrfToken }) %>
+
+<div class="dashboard-layout">
+    <main class="dashboard-main">
+        <%- include("../partials/dashboard-topbar", { user, title }) %>
+
+        <section class="dashboard-content">
+            <div class="container-fluid py-4">
+
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+                    <div>
+                        <h3 class="fw-bold mb-1">Player Scouting History</h3>
+                        <p class="text-muted mb-0">
+                            Previous assessments for <strong><%= player.name %></strong>
+                        </p>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <a href="/scouting/create?playerId=<%= player._id %>" class="btn btn-primary">
+                            <i class="bi bi-plus-lg me-1"></i> New Report
+                        </a>
+                        <a href="/scouting" class="btn btn-outline-secondary">Back</a>
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-body">
+                        <h5 class="fw-bold mb-1"><%= player.name %></h5>
+                        <p class="text-muted mb-2"><%= player.email || "" %></p>
+                        <% (player.sports || []).forEach(sport => { %>
+                            <span class="badge bg-light text-dark me-1"><%= sport %></span>
+                        <% }) %>
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-white py-3">
+                        <h5 class="mb-0 fw-semibold">Assessment Timeline</h5>
+                    </div>
+                    <div class="card-body">
+                        <% if (reports.length) { %>
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>Sport</th>
+                                            <th>Position</th>
+                                            <th>Overall Rating</th>
+                                            <th>Recommendation</th>
+                                            <th>Recruitment Status</th>
+                                            <th>Scout</th>
+                                            <th></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <% reports.forEach(report => { %>
+                                            <tr>
+                                                <td><%= report.createdAt ? new Date(report.createdAt).toLocaleDateString() : "—" %></td>
+                                                <td><%= report.sport %></td>
+                                                <td><%= report.position || "—" %></td>
+                                                <td class="fw-bold"><%= Number(report.overallRating || 0).toFixed(1) %>/10</td>
+                                                <td><%= report.recommendation.replace(/_/g, " ") %></td>
+                                                <td>
+                                                    <span class="badge bg-secondary">
+                                                        <%= report.recruitmentStatus.replace(/_/g, " ") %>
+                                                    </span>
+                                                </td>
+                                                <td><%= report.scout?.name || "Unavailable" %></td>
+                                                <td>
+                                                    <a href="/scouting/report/<%= report._id %>"
+                                                        class="btn btn-sm btn-outline-primary">View</a>
+                                                </td>
+                                            </tr>
+                                        <% }) %>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <% } else { %>
+                            <div class="text-center py-5 text-muted">
+                                <i class="bi bi-clipboard-x fs-1 d-block mb-3"></i>
+                                No scouting history found for this player.
+                            </div>
+                        <% } %>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <%- include("../partials/footer") %>
+    </main>
+</div>

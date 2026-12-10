@@ -1,0 +1,306 @@
+<%- include("../partials/head", { title, page }) %>
+
+    <% const currentRole=String(user.role || user.roleName || "" ).toUpperCase(); const
+        isManager=currentRole==="MANAGER" ; const safePagination=pagination || { page: 1, totalPages: 1, total: 0 }; %>
+
+        <div class="dashboard-layout">
+
+            <%- include("../partials/dashboard-sidebar", { user, activePage }) %>
+
+                <main class="dashboard-main">
+
+                    <%- include("../partials/dashboard-topbar", { user, title }) %>
+
+                        <section class="dashboard-content">
+
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+
+                                <div>
+                                    <h2 class="fw-bold mb-1">Match Management</h2>
+                                    <p class="text-muted mb-0">
+                                        Manage fixtures, schedules and match results.
+                                    </p>
+                                </div>
+
+                                <% if (isManager) { %>
+                                    <a href="/matches/create" class="btn btn-primary">
+                                        <i class="bi bi-plus-circle me-1"></i>
+                                        Schedule Match
+                                    </a>
+                                    <% } %>
+
+                            </div>
+
+                            <% if (success) { %>
+                                <div class="alert alert-success alert-dismissible fade show">
+                                    <%= success %>
+                                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                </div>
+                                <% } %>
+
+                                    <div class="row g-3 mb-4">
+
+                                        <div class="col-md-4">
+                                            <div class="dashboard-stat-card">
+                                                <span>Total Matches</span>
+                                                <h4>
+                                                    <%= safePagination.total %>
+                                                </h4>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-4">
+                                            <div class="dashboard-stat-card">
+                                                <span>Current Page</span>
+                                                <h4>
+                                                    <%= safePagination.page %>
+                                                </h4>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-4">
+                                            <div class="dashboard-stat-card">
+                                                <span>Total Pages</span>
+                                                <h4>
+                                                    <%= safePagination.totalPages %>
+                                                </h4>
+                                            </div>
+                                        </div>
+
+                                    </div>
+
+                                    <!-- Filters -->
+                                    <div class="dashboard-card mb-4">
+
+                                        <form action="/matches" method="GET">
+
+                                            <div class="row g-3 align-items-end">
+
+                                                <div class="col-lg-5">
+                                                    <label class="form-label">Search Matches</label>
+
+                                                    <input type="text" name="search" class="form-control"
+                                                        placeholder="Match, team, tournament or venue..."
+                                                        value="<%= filters.search %>">
+                                                </div>
+
+                                                <div class="col-lg-3">
+                                                    <label class="form-label">Match Status</label>
+
+                                                    <select name="status" class="form-select">
+                                                        <option value="">All Statuses</option>
+
+                                                        <% ["SCHEDULED", "LIVE" , "COMPLETED" , "CANCELLED"
+                                                            , "POSTPONED" ].forEach((status)=> { %>
+                                                            <option value="<%= status %>" <%=filters.status===status
+                                                                ? "selected" : "" %>>
+                                                                <%= status %>
+                                                            </option>
+                                                            <% }) %>
+                                                    </select>
+                                                </div>
+
+                                                <div class="col-lg-2">
+                                                    <label class="form-label">Round</label>
+
+                                                    <input type="text" name="round" class="form-control"
+                                                        placeholder="Final" value="<%= filters.round %>">
+                                                </div>
+
+                                                <div class="col-lg-2 d-flex gap-2">
+                                                    <button class="btn btn-primary flex-grow-1" type="submit">
+                                                        <i class="bi bi-search"></i>
+                                                    </button>
+
+                                                    <a href="/matches" class="btn btn-outline-secondary">
+                                                        <i class="bi bi-arrow-counterclockwise"></i>
+                                                    </a>
+                                                </div>
+
+                                            </div>
+
+                                        </form>
+
+                                    </div>
+
+                                    <!-- Matches Table -->
+                                    <div class="dashboard-card">
+
+                                        <div class="d-flex justify-content-between align-items-center mb-3">
+                                            <h5 class="fw-bold mb-0">All Matches</h5>
+
+                                            <span class="text-muted small">
+                                                <%= safePagination.total %> records
+                                            </span>
+                                        </div>
+
+                                        <div class="table-responsive">
+
+                                            <table class="table align-middle dashboard-table">
+
+                                                <thead>
+                                                    <tr>
+                                                        <th>Match</th>
+                                                        <th>Tournament</th>
+                                                        <th>Round</th>
+                                                        <th>Schedule</th>
+                                                        <th>Score</th>
+                                                        <th>Status</th>
+                                                        <th>Action</th>
+                                                    </tr>
+                                                </thead>
+
+                                                <tbody>
+
+                                                    <% if (matches && matches.length) { %>
+
+                                                        <% matches.forEach((match)=> { %>
+
+                                                            <tr>
+
+                                                                <td>
+                                                                    <div class="fw-semibold">
+                                                                        <%= match.teamA?.name || "Team A" %>
+                                                                    </div>
+
+                                                                    <div class="text-muted small">vs</div>
+
+                                                                    <div class="fw-semibold">
+                                                                        <%= match.teamB?.name || "Team B" %>
+                                                                    </div>
+                                                                </td>
+
+                                                                <td>
+                                                                    <%= match.tournament?.name || "N/A" %>
+                                                                </td>
+
+                                                                <td>
+                                                                    <span class="badge bg-info">
+                                                                        <%= match.round %>
+                                                                    </span>
+                                                                </td>
+
+                                                                <td>
+                                                                    <div>
+                                                                        <%= new
+                                                                            Date(match.scheduledAt).toLocaleDateString("en-IN")
+                                                                            %>
+                                                                    </div>
+
+                                                                    <small class="text-muted">
+                                                                        <%= new
+                                                                            Date(match.scheduledAt).toLocaleTimeString("en-IN",
+                                                                            { hour: "2-digit" , minute: "2-digit" }) %>
+                                                                    </small>
+                                                                </td>
+
+                                                                <td>
+                                                                    <% if (match.status==="COMPLETED" ) { %>
+                                                                        <strong>
+                                                                            <%= match.scoreA %> - <%= match.scoreB %>
+                                                                        </strong>
+                                                                        <% } else { %>
+                                                                            <span class="text-muted">-</span>
+                                                                            <% } %>
+                                                                </td>
+
+                                                                <td>
+                                                                    <% if (match.status==="LIVE" ) { %>
+                                                                        <span class="badge bg-danger">LIVE</span>
+                                                                        <% } else if (match.status==="COMPLETED" ) { %>
+                                                                            <span
+                                                                                class="badge bg-success">COMPLETED</span>
+                                                                            <% } else if (match.status==="CANCELLED" ) {
+                                                                                %>
+                                                                                <span
+                                                                                    class="badge bg-secondary">CANCELLED</span>
+                                                                                <% } else if (match.status==="POSTPONED"
+                                                                                    ) { %>
+                                                                                    <span
+                                                                                        class="badge bg-warning text-dark">POSTPONED</span>
+                                                                                    <% } else { %>
+                                                                                        <span
+                                                                                            class="badge bg-primary">SCHEDULED</span>
+                                                                                        <% } %>
+                                                                </td>
+
+                                                                <td>
+                                                                    <a href="/matches/<%= match.slug %>"
+                                                                        class="btn btn-sm btn-outline-primary">
+                                                                        View
+                                                                    </a>
+                                                                </td>
+
+                                                            </tr>
+
+                                                            <% }) %>
+
+                                                                <% } else { %>
+
+                                                                    <tr>
+                                                                        <td colspan="7"
+                                                                            class="text-center text-muted py-5">
+                                                                            <i
+                                                                                class="bi bi-calendar-x fs-2 d-block mb-2"></i>
+                                                                            No matches found.
+                                                                        </td>
+                                                                    </tr>
+
+                                                                    <% } %>
+
+                                                </tbody>
+
+                                            </table>
+
+                                        </div>
+
+                                        <!-- Pagination -->
+                                        <% if (safePagination.totalPages> 1) { %>
+
+                                            <nav class="mt-4">
+
+                                                <ul class="pagination justify-content-end">
+
+                                                    <li
+                                                        class="page-item <%= safePagination.page <= 1 ? 'disabled' : '' %>">
+                                                        <a class="page-link"
+                                                            href="/matches?page=<%= safePagination.page - 1 %>&status=<%= filters.status %>&round=<%= filters.round %>&search=<%= encodeURIComponent(filters.search) %>">
+                                                            Previous
+                                                        </a>
+                                                    </li>
+
+                                                    <% for (let i=1; i <=safePagination.totalPages; i++) { %>
+
+                                                        <li
+                                                            class="page-item <%= safePagination.page === i ? 'active' : '' %>">
+                                                            <a class="page-link"
+                                                                href="/matches?page=<%= i %>&status=<%= filters.status %>&round=<%= filters.round %>&search=<%= encodeURIComponent(filters.search) %>">
+                                                                <%= i %>
+                                                            </a>
+                                                        </li>
+
+                                                        <% } %>
+
+                                                            <li
+                                                                class="page-item <%= safePagination.page >= safePagination.totalPages ? 'disabled' : '' %>">
+                                                                <a class="page-link"
+                                                                    href="/matches?page=<%= safePagination.page + 1 %>&status=<%= filters.status %>&round=<%= filters.round %>&search=<%= encodeURIComponent(filters.search) %>">
+                                                                    Next
+                                                                </a>
+                                                            </li>
+
+                                                </ul>
+
+                                            </nav>
+
+                                            <% } %>
+
+                                    </div>
+
+                        </section>
+
+                </main>
+
+        </div>
+
+        <%- include("../partials/footer") %>

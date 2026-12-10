@@ -1,0 +1,162 @@
+<%- include("../partials/head", { title, page }) %>
+
+    <div class="dashboard-layout">
+        <%- include("../partials/dashboard-sidebar", { user, activePage: "tournaments" }) %>
+
+            <main class="dashboard-main">
+                <%- include("../partials/dashboard-topbar", { user, title }) %>
+
+                    <div class="container-fluid py-4">
+
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+                            <div>
+                                <a href="/tournaments" class="text-decoration-none">
+                                    <i class="bi bi-arrow-left me-1"></i> Back to Tournaments
+                                </a>
+
+                                <h3 class="fw-bold mt-3 mb-1">
+                                    <%= tournament.name %>
+                                </h3>
+                                <p class="text-muted mb-0">
+                                    <%= tournament.slug %>
+                                </p>
+                            </div>
+
+                            <div class="d-flex flex-wrap gap-2">
+                                <% if ( String(user.role || user.roleName).toUpperCase()==="ADMIN" || ( String(user.role
+                                    || user.roleName).toUpperCase()==="MANAGER" &&
+                                    String(tournament.createdBy)===String(user._id) && ["DRAFT", "PENDING_APPROVAL"
+                                    ].includes(tournament.status) ) ) { %>
+                                    <a href="/tournaments/<%= tournament.slug %>/edit" class="btn btn-outline-warning">
+                                        <i class="bi bi-pencil me-1"></i>Edit
+                                    </a>
+                                    <% } %>
+                            </div>
+                        </div>
+
+                        <div class="row g-4">
+                            <div class="col-lg-8">
+                                <div class="dashboard-card p-4 h-100">
+                                    <div class="d-flex justify-content-between align-items-center mb-4">
+                                        <h5 class="fw-bold mb-0">Tournament Information</h5>
+
+                                        <span class="tournament-status status-<%= tournament.status.toLowerCase() %>">
+                                            <%= tournament.status.replaceAll("_", " " ) %>
+                                        </span>
+                                    </div>
+
+                                    <div class="row g-4">
+                                        <div class="col-md-6">
+                                            <div class="tournament-info-label">Sport</div>
+                                            <div class="tournament-info-value">
+                                                <%= tournament.sport %>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <div class="tournament-info-label">Format</div>
+                                            <div class="tournament-info-value">
+                                                <%= tournament.format.replaceAll("_", " " ) %>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <div class="tournament-info-label">Venue</div>
+                                            <div class="tournament-info-value">
+                                                <%= tournament.venue %>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <div class="tournament-info-label">Registration Deadline</div>
+                                            <div class="tournament-info-value">
+                                                <%= new Date(tournament.registrationDeadline).toLocaleDateString() %>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <div class="tournament-info-label">Start Date</div>
+                                            <div class="tournament-info-value">
+                                                <%= new Date(tournament.startDate).toLocaleDateString() %>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <div class="tournament-info-label">End Date</div>
+                                            <div class="tournament-info-value">
+                                                <%= new Date(tournament.endDate).toLocaleDateString() %>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <hr class="my-4">
+
+                                    <h6 class="fw-bold mb-3">Tournament Rules</h6>
+                                    <p class="tournament-rules">
+                                        <%= tournament.rules || "No rules have been added." %>
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="col-lg-4">
+                                <div class="dashboard-card p-4 mb-4">
+                                    <h5 class="fw-bold mb-3">Tournament Status</h5>
+
+                                    <p class="text-muted small mb-2">Current status</p>
+                                    <span class="tournament-status status-<%= tournament.status.toLowerCase() %>">
+                                        <%= tournament.status.replaceAll("_", " " ) %>
+                                    </span>
+
+                                    <% if (tournament.status==="REJECTED" && tournament.rejectionReason) { %>
+                                        <div class="alert alert-danger mt-3 mb-0">
+                                            <strong>Rejection Reason</strong>
+                                            <p class="mb-0 mt-1">
+                                                <%= tournament.rejectionReason %>
+                                            </p>
+                                        </div>
+                                        <% } %>
+
+                                            <% if (tournament.reviewedAt) { %>
+                                                <div class="text-muted small mt-3">
+                                                    Reviewed on:
+                                                    <%= new Date(tournament.reviewedAt).toLocaleString() %>
+                                                </div>
+                                                <% } %>
+                                </div>
+
+                                <% if ( String(user.role || user.roleName).toUpperCase()==="ADMIN" &&
+                                    tournament.status==="PENDING_APPROVAL" ) { %>
+                                    <div class="dashboard-card p-4">
+                                        <h5 class="fw-bold mb-3">Review Tournament</h5>
+
+                                        <form action="/tournaments/<%= tournament.slug %>/review" method="POST"
+                                            class="mb-3">
+                                            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                            <input type="hidden" name="decision" value="APPROVED">
+
+                                            <button type="submit" class="btn btn-success w-100">
+                                                <i class="bi bi-check-circle me-2"></i>Approve Tournament
+                                            </button>
+                                        </form>
+
+                                        <form action="/tournaments/<%= tournament.slug %>/review" method="POST">
+                                            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                            <input type="hidden" name="decision" value="REJECTED">
+
+                                            <label class="form-label">Rejection Reason</label>
+                                            <textarea name="rejectionReason" class="form-control mb-3" rows="3" required
+                                                placeholder="Explain why this tournament is rejected..."></textarea>
+
+                                            <button type="submit" class="btn btn-danger w-100">
+                                                <i class="bi bi-x-circle me-2"></i>Reject Tournament
+                                            </button>
+                                        </form>
+                                    </div>
+                                    <% } %>
+                            </div>
+                        </div>
+                    </div>
+            </main>
+    </div>
+
+    <%- include("../partials/footer") %>

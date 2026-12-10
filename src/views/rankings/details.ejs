@@ -1,0 +1,250 @@
+<%- include("../partials/head", { title, page }) %>
+
+    <div class="dashboard-layout">
+        <%- include("../partials/dashboard-sidebar", { user, activePage }) %>
+
+            <main class="dashboard-main">
+                <%- include("../partials/dashboard-topbar", { user, title: "Player Statistics" }) %>
+
+                    <div class="container-fluid py-4">
+
+                        <a href="/rankings" class="text-decoration-none">
+                            <i class="bi bi-arrow-left me-1"></i>Back to Rankings
+                        </a>
+
+                        <!-- Player Profile -->
+                        <div class="ranking-profile-card mt-4 mb-4">
+                            <div class="d-flex flex-wrap align-items-center gap-4">
+
+                                <% if (player.profileImage?.url) { %>
+                                    <img src="<%= player.profileImage.url %>" alt="<%= player.name %>"
+                                        class="ranking-profile-image">
+                                    <% } else { %>
+                                        <div class="ranking-profile-avatar">
+                                            <%= player.name?.charAt(0)?.toUpperCase() || "P" %>
+                                        </div>
+                                        <% } %>
+
+                                            <div class="flex-grow-1">
+                                                <span class="ranking-eyebrow">ATHLETE PROFILE</span>
+                                                <h3 class="fw-bold mt-2 mb-1">
+                                                    <%= player.name %>
+                                                </h3>
+                                                <p class="text-muted mb-2">
+                                                    <%= player.email %>
+                                                </p>
+
+                                                <div class="d-flex flex-wrap gap-2">
+                                                    <% (player.sports || []).forEach(sport=> { %>
+                                                        <span class="ranking-sport-badge">
+                                                            <%= sport %>
+                                                        </span>
+                                                        <% }) %>
+                                                </div>
+                                            </div>
+
+                                            <div class="ranking-profile-score">
+                                                <small>Average Rating</small>
+                                                <h2>
+                                                    <%= Number(statistics?.averageRating || 0).toFixed(2) %>
+                                                        <span>/10</span>
+                                                </h2>
+                                                <div class="ranking-rating-progress">
+                                                    <div class="ranking-rating-progress-bar"
+                                                        style="--rating-width: <%= Math.min(Number(statistics?.averageRating || 0) * 10, 100) %>%">
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                            </div>
+                        </div>
+
+                        <!-- Main Statistics -->
+                        <div class="row g-3 mb-4">
+
+                            <div class="col-xl-3 col-md-6">
+                                <div class="ranking-stat-card">
+                                    <div class="ranking-stat-icon">
+                                        <i class="bi bi-calendar-check"></i>
+                                    </div>
+                                    <small>Matches Played</small>
+                                    <h3>
+                                        <%= statistics?.matchesPlayed || 0 %>
+                                    </h3>
+                                </div>
+                            </div>
+
+                            <div class="col-xl-3 col-md-6">
+                                <div class="ranking-stat-card">
+                                    <div class="ranking-stat-icon">
+                                        <i class="bi bi-star-fill"></i>
+                                    </div>
+                                    <small>Total Rating</small>
+                                    <h3>
+                                        <%= Number(statistics?.totalRating || 0).toFixed(2) %>
+                                    </h3>
+                                </div>
+                            </div>
+
+                            <div class="col-xl-3 col-md-6">
+                                <div class="ranking-stat-card">
+                                    <div class="ranking-stat-icon">
+                                        <i class="bi bi-bullseye"></i>
+                                    </div>
+                                    <small>Average Rating</small>
+                                    <h3>
+                                        <%= Number(statistics?.averageRating || 0).toFixed(2) %>
+                                            <small>/10</small>
+                                    </h3>
+                                </div>
+                            </div>
+
+                            <div class="col-xl-3 col-md-6">
+                                <div class="ranking-stat-card">
+                                    <div class="ranking-stat-icon">
+                                        <i class="bi bi-award"></i>
+                                    </div>
+                                    <small>Sport</small>
+                                    <h6>
+                                        <%= statistics?.sport || (player.sports || []).join(", ") || " —" %>
+                                    </h6>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- Sport Statistics -->
+                        <div class="card border-0 shadow-sm mb-4">
+                            <div class="card-body p-4">
+                                <div class="mb-4">
+                                    <h5 class="fw-bold mb-1">Sport Statistics</h5>
+                                    <p class="text-muted small mb-0">
+                                        Aggregated statistics from recorded matches.
+                                    </p>
+                                </div>
+
+                                <% const sportStats=[ { label: "Goals" , value: statistics?.totalGoals,
+                                    icon: "bi-bullseye" }, { label: "Assists" , value: statistics?.totalAssists,
+                                    icon: "bi-lightning" }, { label: "Runs" , value: statistics?.totalRuns,
+                                    icon: "bi-activity" }, { label: "Wickets" , value: statistics?.totalWickets,
+                                    icon: "bi-shield-check" }, { label: "Points" , value: statistics?.totalPoints,
+                                    icon: "bi-trophy" }, { label: "Rebounds" , value: statistics?.totalRebounds,
+                                    icon: "bi-arrow-repeat" }, { label: "Aces" , value: statistics?.totalAces,
+                                    icon: "bi-lightning-charge" }, { label: "Points Won" , value:
+                                    statistics?.totalPointsWon, icon: "bi-graph-up" }, { label: "Smashes" , value:
+                                    statistics?.totalSmashes, icon: "bi-lightning" }, { label: "Distance (m)" , value:
+                                    statistics?.totalDistanceMeters, icon: "bi-signpost" }, { label: "Duration (sec)" ,
+                                    value: statistics?.totalDurationSeconds, icon: "bi-stopwatch" } ]; %>
+
+                                    <div class="row g-3">
+                                        <% sportStats.forEach(item=> { %>
+                                            <div class="col-xl-3 col-md-4 col-6">
+                                                <div class="ranking-detail-stat">
+                                                    <div class="d-flex align-items-center gap-2 mb-2">
+                                                        <i class="bi <%= item.icon %>"></i>
+                                                        <small>
+                                                            <%= item.label %>
+                                                        </small>
+                                                    </div>
+                                                    <h5>
+                                                        <%= Number(item.value || 0).toLocaleString("en-IN") %>
+                                                    </h5>
+                                                </div>
+                                            </div>
+                                            <% }) %>
+                                    </div>
+                            </div>
+                        </div>
+
+                        <!-- Recent Performances -->
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-body p-4">
+
+                                <div class="mb-4">
+                                    <h5 class="fw-bold mb-1">Recent Performances</h5>
+                                    <p class="text-muted small mb-0">
+                                        Latest 10 recorded match performances.
+                                    </p>
+                                </div>
+
+                                <% if (recentPerformances.length) { %>
+                                    <div class="table-responsive">
+                                        <table class="table align-middle ranking-table mb-0">
+                                            <thead>
+                                                <tr>
+                                                    <th>Match</th>
+                                                    <th>Sport</th>
+                                                    <th>Date</th>
+                                                    <th>Rating</th>
+                                                    <th>Remarks</th>
+                                                </tr>
+                                            </thead>
+
+                                            <tbody>
+                                                <% recentPerformances.forEach(performance=> { %>
+                                                    <tr>
+                                                        <td>
+                                                            <strong>
+                                                                <%= performance.matchDetails?.name || "Match" %>
+                                                            </strong>
+                                                            <% if (performance.matchDetails?.venue) { %>
+                                                                <small class="d-block text-muted">
+                                                                    <%= performance.matchDetails.venue %>
+                                                                </small>
+                                                                <% } %>
+                                                        </td>
+
+                                                        <td>
+                                                            <span class="ranking-sport-badge">
+                                                                <%= performance.sport %>
+                                                            </span>
+                                                        </td>
+
+                                                        <td>
+                                                            <%= new
+                                                                Date(performance.createdAt).toLocaleDateString("en-IN")
+                                                                %>
+                                                        </td>
+
+                                                        <td>
+                                                            <% if (performance.rating !==null && performance.rating
+                                                                !==undefined) { %>
+                                                                <span class="ranking-rating">
+                                                                    <i class="bi bi-star-fill"></i>
+                                                                    <strong>
+                                                                        <%= performance.rating %>/10
+                                                                    </strong>
+                                                                </span>
+                                                                <% } else { %>
+                                                                    <span class="text-muted">Not rated</span>
+                                                                    <% } %>
+                                                        </td>
+
+                                                        <td>
+                                                            <span class="ranking-remarks">
+                                                                <%= performance.remarks || "—" %>
+                                                            </span>
+                                                        </td>
+                                                    </tr>
+                                                    <% }) %>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <% } else { %>
+                                        <div class="text-center py-5">
+                                            <i class="bi bi-clipboard-data ranking-empty-icon"></i>
+                                            <h6 class="fw-bold mt-3">No performance records yet</h6>
+                                            <p class="text-muted mb-0">
+                                                Performance history will appear here after matches are recorded.
+                                            </p>
+                                        </div>
+                                        <% } %>
+
+                            </div>
+                        </div>
+
+                    </div>
+            </main>
+    </div>
+
+    <%- include("../partials/footer") %>

@@ -1,0 +1,137 @@
+.tournament-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 11px;
+  border-radius: 30px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+}
+
+.status-draft {
+  color: #64748b;
+  background: rgba(100, 116, 139, 0.13);
+}
+
+.status-pending_approval {
+  color: #d97706;
+  background: rgba(217, 119, 6, 0.13);
+}
+
+.status-approved {
+  color: #16a34a;
+  background: rgba(22, 163, 74, 0.13);
+}
+
+.status-rejected,
+.status-cancelled {
+  color: #dc2626;
+  background: rgba(220, 38, 38, 0.13);
+}
+
+.status-ongoing {
+  color: #2563eb;
+  background: rgba(37, 99, 235, 0.13);
+}
+
+.status-completed {
+  color: #9333ea;
+  background: rgba(147, 51, 234, 0.13);
+}
+
+.tournament-info-label {
+  color: var(--text-secondary);
+  font-size: 12px;
+  margin-bottom: 7px;
+}
+
+.tournament-info-value {
+  color: var(--text-primary);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.tournament-rules {
+  color: var(--text-secondary);
+  white-space: pre-wrap;
+  line-height: 1.8;
+}
+
+[data-theme="dark"] .tournament-status {
+  filter: saturate(1.1);
+}
+
+[data-theme="dark"] .tournament-info-value {
+  color: #eeeef5;
+}
+
+.tournament-title-link {
+  color: var(--text-primary);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.tournament-title-link:hover {
+  color: #f59e0b;
+}
+
+.tournament-title-link .fw-semibold {
+  cursor: pointer;
+}
+
+/* =========================================
+   TOURNAMENT THEME FIX
+========================================= */
+
+body[data-theme="dark"] .tournament-info-label {
+  color: #a5a8b7;
+}
+
+body[data-theme="dark"] .tournament-info-value,
+body[data-theme="dark"] .tournament-title-link {
+  color: #f0f1f7;
+}
+
+body[data-theme="dark"] .tournament-rules {
+  color: #a5a8b7;
+}
+
+body[data-theme="dark"] .tournament-title-link:hover {
+  color: #ff8a24;
+}
+
+body[data-theme="light"] .tournament-info-label {
+  color: #777d8d;
+}
+
+body[data-theme="light"] .tournament-info-value,
+body[data-theme="light"] .tournament-title-link {
+  color: #252938;
+}
+
+body[data-theme="light"] .tournament-rules {
+  color: #777d8d;
+}
+
+/* ----------------------------------------------------------------------- */
+
+body[data-theme="dark"] .tournament-info-label,
+body[data-theme="dark"] .tournament-info-value,
+body[data-theme="dark"] .tournament-rules,
+body[data-theme="dark"] .tournament-title-link {
+  color: var(--text-primary);
+}
+
+body[data-theme="dark"] .tournament-card,
+body[data-theme="dark"] .tournament-details-card {
+  background: var(--card-bg);
+  color: var(--text-primary);
+  border-color: var(--border-color);
+}
+
+body[data-theme="light"] .tournament-card,
+body[data-theme="light"] .tournament-details-card {
+  background: var(--card-bg);
+  color: var(--text-primary);
+}

@@ -1,0 +1,47 @@
+<% if (typeof messages !=="undefined" && messages) { %>
+
+    <% if (messages.success && messages.success.length) { %>
+        <% messages.success.forEach(message=> { %>
+            <div class="alert alert-success alert-dismissible fade show flash-alert" role="alert">
+                <i class="bi bi-check-circle-fill me-2"></i>
+                <%= message %>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            <% }) %>
+                <% } %>
+
+                    <% if (messages.error && messages.error.length) { %>
+                        <% messages.error.forEach(message=> { %>
+                            <div class="alert alert-danger alert-dismissible fade show flash-alert" role="alert">
+                                <i class="bi bi-exclamation-circle-fill me-2"></i>
+                                <%= message %>
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                            <% }) %>
+                                <% } %>
+
+                                    <% if (messages.warning && messages.warning.length) { %>
+                                        <% messages.warning.forEach(message=> { %>
+                                            <div class="alert alert-warning alert-dismissible fade show flash-alert"
+                                                role="alert">
+                                                <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                                                <%= message %>
+                                                    <button type="button" class="btn-close"
+                                                        data-bs-dismiss="alert"></button>
+                                            </div>
+                                            <% }) %>
+                                                <% } %>
+
+                                                    <% if (messages.info && messages.info.length) { %>
+                                                        <% messages.info.forEach(message=> { %>
+                                                            <div class="alert alert-info alert-dismissible fade show flash-alert"
+                                                                role="alert">
+                                                                <i class="bi bi-info-circle-fill me-2"></i>
+                                                                <%= message %>
+                                                                    <button type="button" class="btn-close"
+                                                                        data-bs-dismiss="alert"></button>
+                                                            </div>
+                                                            <% }) %>
+                                                                <% } %>
+
+                                                                    <% } %>
