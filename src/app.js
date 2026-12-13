@@ -67,10 +67,10 @@ app.use(
 );
 
 const allowedOrigins = [
-  "http://localhost:5050",
+  "http://localhost:3070",
   "http://localhost:5173",
   "http://localhost:5174",
-  "http://localhost:5000",
+  "http://localhost:3000",
 ];
 
 const frontendOrigins = process.env.FRONTEND_URL
