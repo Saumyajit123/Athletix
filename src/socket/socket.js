@@ -15,7 +15,7 @@ const initializeSocket = (httpServer, sessionMiddleware) => {
         ? process.env.FRONTEND_URL.split(",").map((origin) => origin.trim())
         : [
             "http://localhost:5173",
-            "http://localhost:5174",
+            "http://localhost:3070",
             "http://localhost:5050",
             "http://localhost:5000",
           ],
