@@ -1,5 +1,4 @@
 const swaggerJsdoc = require("swagger-jsdoc");
-const fs = require("fs");
 const path = require("path");
 
 const options = {
@@ -9,13 +8,20 @@ const options = {
     info: {
       title: "Swagger API documentation",
       version: "1.0.0",
-      description: "Swagger documentation for APIs.",
+      description: "Swagger documentation for Athletix APIs.",
     },
 
     servers: [
       {
-        url: "http://localhost:3070",
-        description: "Local development server",
+        url:
+          process.env.NODE_ENV === "production"
+            ? process.env.APP_URL
+            : `http://localhost:${process.env.PORT || 3070}`,
+
+        description:
+          process.env.NODE_ENV === "production"
+            ? "Production server"
+            : "Local development server",
       },
     ],
 
@@ -49,11 +55,5 @@ const options = {
 };
 
 const swaggerSpec = swaggerJsdoc(options);
-
-const swaggerFilePath = path.join(__dirname, "../../swagger.json");
-
-fs.writeFileSync(swaggerFilePath, JSON.stringify(swaggerSpec, null, 2));
-
-console.log("Swagger documentation generated successfully.");
 
 module.exports = swaggerSpec;

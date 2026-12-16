@@ -96,10 +96,6 @@ if (!process.env.SESSION_SECRET) {
   throw new Error("SESSION_SECRET is missing from the environment");
 }
 
-if (!process.env.SESSION_SECRET) {
-  throw new Error("SESSION_SECRET is missing from environment");
-}
-
 const sessionMiddleware = session({
   name: "athletix.sid",
   secret: process.env.SESSION_SECRET,
