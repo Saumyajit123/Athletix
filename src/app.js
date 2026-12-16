@@ -14,6 +14,7 @@ const logger = require("./utils/logger");
 const { errorHandler, notFound } = require("./middlewares/errorMiddleware");
 const indexRouter = require("../src/routers/index");
 const CsrfEjsMiddleware = require("./middlewares/EJS/csrfEjsMiddleware");
+const DBConnect = require("./config/dbConnect");
 
 const app = express();
 
@@ -151,6 +152,20 @@ app.get("/favicon.ico", (req, res) => {
 });
 
 app.use(CsrfEjsMiddleware.setToken);
+
+app.use(async (req, res, next) => {
+  try {
+    await DBConnect();
+    next();
+  } catch (error) {
+    logger.error("Database unavailable", {
+      message: error.message,
+      path: req.originalUrl,
+    });
+
+    next(error);
+  }
+});
 
 app.use(indexRouter);
 

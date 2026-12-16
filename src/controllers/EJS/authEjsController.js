@@ -1,4 +1,5 @@
 const AuthEjsService = require("../../services/EJS/authEjsService");
+const logger = require("../../utils/logger");
 
 class AuthEjsController {
   static home = async (req, res, next) => {
@@ -138,12 +139,25 @@ class AuthEjsController {
         });
       });
     } catch (error) {
-      return res.status(401).render("auth/login", {
+      const statusCode = Number.isInteger(error.statusCode)
+        ? error.statusCode
+        : 500;
+
+      logger.error("Login failed", {
+        message: error.message,
+        statusCode,
+        email: req.body.email,
+      });
+
+      return res.status(statusCode).render("auth/login", {
         title: "Login",
         page: "login",
         user: null,
         csrfToken: req.session.csrfToken,
-        error: error.message,
+        error:
+          statusCode === 500
+            ? "Unable to process login right now. Please try again later."
+            : error.message,
         success: null,
         formData: {
           email: req.body.email || "",
